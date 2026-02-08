@@ -1,0 +1,112 @@
+[build-system]
+requires = [
+    "setuptools>=61.0",
+    "setuptools-scm>=8.0",
+]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "{{ project_name }}"
+dynamic = ["version"]
+description = "{{ description }}"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "{{ license }}" }
+authors = [
+    { name = "{{ author_name }}", email = "{{ author_email }}" }
+]
+dependencies = []
+
+# --- PEP 735: Dependency Groups (The Modern Standard) ---
+[dependency-groups]
+dev = [
+    "ruff>=0.9.0",
+    "ty>=0.0.14",
+    "pre-commit>=3.0",
+    "semgrep>=1.54.0",
+    "trufflehog==2.2.1",
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+]
+{% if include_docs %}
+docs = [
+    "mkdocs>=1.5.0",
+    "mkdocs-material>=9.0.0",
+    "mkdocstrings[python]>=0.24.0",
+]
+{% endif %}
+{% if include_examples %}
+examples = [
+    "matplotlib>=3.7",
+    "matplotlib-inline>=0.1.6,<0.3",
+    "IPython>=8.0",
+    "ipykernel",
+]
+{% endif %}
+
+[tool.setuptools_scm]
+write_to = "src/{{ package_name }}/_version.py"
+tag_regex = "^v(?P<version>.*)$"
+
+## Version is now declared dynamically via setuptools-scm
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "README.md", "LICENSE"]
+exclude = ["tests", "examples", "output"]
+
+# --- Tool Configuration ---
+[tool.ruff]
+line-length = 100
+exclude = ["output"]
+target-version = "py310" # Checks python 3.10 works
+
+[tool.ruff.lint]
+select = [
+    "E",      # pycodestyle errors
+    "F",      # pyflakes
+    "W",      # pycodestyle warnings
+    "I",      # isort (Import sorting)
+    "UP",     # pyupgrade (Modernizes syntax automatically)
+    "B",      # flake8-bugbear (Catches common bugs)
+    "A",      # flake8-builtins
+    "C4",     # flake8-comprehensions
+    "T20",    # flake8-print (Warns about print statements)
+    "SIM",    # flake8-simplify
+    "RUF",    # ruff-specific rules
+    "S",
+]
+ignore = [
+    "D100",   # Missing docstring in public module
+    "D104",   # Missing docstring in public package
+    "E501",   # Line too long (handled by formatter)
+    "F403",
+    "F401",
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-v --strict-markers"
+
+[tool.coverage.run]
+source = ["src/{{ package_name }}"]
+omit = ["tests/*", "examples/*"]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+]

@@ -1,0 +1,80 @@
+# copier.yml
+project_name:
+    type: str
+    help: "What is the name of the project?"
+    default: "my-awesome-project"
+    validator: >-
+        {% if not (project_name | regex_match('^[a-zA-Z0-9_-]+$')) %}
+        Project name must contain only letters, numbers, hyphens, and underscores.
+        {% endif %}
+
+package_name:
+    type: str
+    help: "What is the Python package name (import name)?"
+    default: "{{ project_name.replace('-', '_').replace(' ', '_') }}"
+    validator: >-
+        {% if not (package_name | regex_match('^[a-zA-Z_][a-zA-Z0-9_]*$')) %}
+        Package name must be a valid Python identifier.
+        {% endif %}
+
+author_name:
+    type: str
+    help: "Who is the lead developer?"
+
+author_email:
+    type: str
+    help: "What is the author's email?"
+    validator: >-
+        {% if not (author_email | regex_match('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')) %}
+        Please enter a valid email address.
+        {% endif %}
+
+description:
+    type: str
+    help: "Short description of the project"
+    default: "A Python package"
+
+license:
+    type: str
+    help: "License for the project (SPDX identifier)"
+    default: "MIT"
+    choices:
+        - MIT
+        - GPL-3.0-or-later
+        - Apache-2.0
+        - BSD-3-Clause
+
+repo_url:
+    type: str
+    help: "URL of the repository"
+    default: "https://github.com/{{ author_name | default('user') }}/{{ project_name }}"
+
+use_docker:
+    type: bool
+    default: true
+    help: "Do you want to include Docker configuration?"
+
+include_docs:
+    type: bool
+    default: true
+    help: "Include MkDocs documentation?"
+
+include_examples:
+    type: bool
+    default: true
+    help: "Include examples directory?"
+
+_copier_conf:
+    templates_suffix: .jinja
+    exclude:
+        - uv.lock
+        - .git/
+        - __pycache__/
+        - "*.pyc"
+        - .pytest_cache/
+        - .ruff_cache/
+        - site/
+        - src/{{ package_name }}.egg-info/
+    tasks:
+        - ["uv", "sync", "--group", "dev"]
+        - ["uv", "sync", "--group", "docs"]
