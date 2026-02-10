@@ -14,42 +14,24 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Extract version from tag
-        run: |
-          REF=${GITHUB_REF:-${GITEA_REF:-}}
-          echo "Resolved ref: ${REF}"
-          if [ -z "$REF" ]; then
-            echo "Tag ref not found (GITHUB_REF/GITEA_REF)" >&2
-            exit 1
-          fi
-          VERSION=${REF#refs/tags/v}
-          if [ "$VERSION" = "$REF" ]; then
-            VERSION=${REF#refs/tags/}
-          fi
-          echo "SETUPTOOLS_SCM_PRETEND_VERSION=$VERSION" >> $GITHUB_ENV
-          echo "Using version: $VERSION"
+      - name: Extract version
+        id: version
+        run: echo "version=${GITEA_REF#refs/tags/v}" >> $GITEA_OUTPUT
 
       - name: Install system build dependencies
-        run: |
-          set -eux
-          sudo apt-get update
-          DEBIAN_FRONTEND=noninteractive sudo apt-get install -y \
-            build-essential \
-            cmake \
-            ninja-build \
-            pkg-config \
-            python3-dev
+        uses: ./.gitea/workflows/_sys-deps
 
       - name: Prepare Python environment
         run: |
-          ./scripts/ci/setup-env.sh build cibuildwheel==2.* twine
+          ./scripts/ci/setup-env.sh
 
       - name: Build package (publish build)
         env:
-          CIBW_ENVIRONMENT: "SETUPTOOLS_SCM_PRETEND_VERSION=${SETUPTOOLS_SCM_PRETEND_VERSION}"
-          CIBW_ENVIRONMENT_PASS_LINUX: "SETUPTOOLS_SCM_PRETEND_VERSION"
-          CIBW_BUILD: "cp310-* cp311-* cp312-* cp313-*"
-          CIBW_SKIP: "pp*"
+          HATCH_VERSION_OVERRIDE: ${{ steps.version.outputs.version }}
+          CIBW_ENVIRONMENT: "HATCH_VERSION_OVERRIDE=${HATCH_VERSION_OVERRIDE}"
+          CIBW_ENVIRONMENT_PASS_LINUX: "HATCH_VERSION_OVERRIDE"
+          CIBW_BUILD: "cp310-* cp311-* cp312-* cp313-* cp314-*"
+          CIBW_SKIP: "pp* *musllinux*"
           CIBW_ARCHS_LINUX: "x86_64"
           CIBW_MANYLINUX_X86_64: "manylinux_2_28"
           CIBW_BUILD_VERBOSITY: "1"

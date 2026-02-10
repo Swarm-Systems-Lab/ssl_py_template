@@ -16,14 +16,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install system build dependencies
-        run: |
-          sudo apt-get update
-          DEBIAN_FRONTEND=noninteractive sudo apt-get install -y \
-            build-essential \
-            cmake \
-            ninja-build \
-            pkg-config \
-            python3-dev
+        uses: ./.gitea/workflows/_sys-deps
 
       - name: Prepare Python environment (dev,docs)
         run: ./scripts/ci/setup-env.sh --groups dev,docs

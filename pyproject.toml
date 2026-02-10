@@ -1,9 +1,9 @@
 [build-system]
 requires = [
-    "setuptools>=61.0",
-    "setuptools-scm>=8.0",
+    "hatchling",
+    "hatch-vcs",
 ]
-build-backend = "setuptools.build_meta"
+build-backend = "hatchling.build"
 
 [project]
 name = "{{ project_name }}"
@@ -27,6 +27,9 @@ dev = [
     "trufflehog==2.2.1",
     "pytest>=7.0",
     "pytest-cov>=4.0",
+    "cibuildwheel>=2.23.3",
+    "twine",
+    "build"
 ]
 {% if include_docs %}
 docs = [
@@ -44,14 +47,27 @@ examples = [
 ]
 {% endif %}
 
-[tool.setuptools_scm]
-write_to = "src/{{ package_name }}/_version.py"
-tag_regex = "^v(?P<version>.*)$"
+# --- Hatch Configuration ---
+[tool.hatch.metadata]
+allow-direct-references = true
 
-## Version is now declared dynamically via setuptools-scm
+[tool.hatch.version]
+source = "vcs"
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.hatch.version.raw-options]
+local_scheme = "no-local-version"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ssl_simulator"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "README.md", "LICENSE"]
+exclude = ["tests", "examples", "output"]
+
+[[tool.uv.index]]
+name = "internal-repo"
+url = "http://192.168.88.250:3000/api/packages/Swarm-Systems-Lab/pypi/simple/"
+explicit = true
 
 [tool.hatch.build.targets.sdist]
 include = ["src", "README.md", "LICENSE"]
