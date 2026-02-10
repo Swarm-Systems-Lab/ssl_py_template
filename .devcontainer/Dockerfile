@@ -15,7 +15,6 @@ RUN apt-get update \
     gdb \
     git \
     jq \
-    libeigen3-dev \
     ninja-build \
     pkg-config \
     python3-dev \

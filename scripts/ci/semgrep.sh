@@ -9,7 +9,7 @@ cd "$ROOT_DIR"
 activate_venv
 
 echo "Running semgrep..."
-uv run semgrep --config p/ci --json --output semgrep-results.json || true
+uv run semgrep --config p/ci --config .semgrep.yml --json --output semgrep-results.json || true
 
 if [ -s semgrep-results.json ]; then
   len=$(jq '.results | length' semgrep-results.json)

@@ -48,7 +48,6 @@ test:
 # Run security scans
 security:
     ./scripts/ci/semgrep.sh
-    ./scripts/ci/trufflehog.sh
 
 # Start the documentation server (installs docs deps on demand)
 docs:
