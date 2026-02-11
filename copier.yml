@@ -67,3 +67,13 @@ include_examples:
     help: "Include examples directory?"
 
 _subdirectory: "template"
+
+_permissions:
+  "scripts/ci/_env.sh": "755"
+  "scripts/ci/setup-env.sh": "755"
+  "scripts/ci/test_workflows.sh": "755"
+  "scripts/docs/validate_docs.sh": "755"
+  "scripts/release/build.sh": "755"
+  "scripts/release/build_publish.sh": "755"
+  "scripts/release/publish.sh": "755"
+  "scripts/release/publish_ci.sh": "755"
