@@ -18,12 +18,11 @@ jobs:
         id: version
         run: echo "version=${GITEA_REF#refs/tags/v}" >> $GITEA_OUTPUT
 
-      - name: Install system build dependencies
-        uses: ./.gitea/workflows/_sys-deps
+      - name: Setup system and python environment
+        uses: ./.gitea/workflows/_env_setup
 
-      - name: Prepare Python environment
-        run: |
-          ./scripts/ci/setup-env.sh
+      - name: Unit tests (gate)
+        run: just test-multi-py
 
       - name: Build package (publish build)
         env:

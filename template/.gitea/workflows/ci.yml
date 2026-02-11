@@ -15,11 +15,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install system build dependencies
-        uses: ./.gitea/workflows/_sys-deps
-
-      - name: Prepare Python environment (dev)
-        run: ./scripts/ci/setup-env.sh --extras dev,lint,tests,type-checking,pre-commit
+      - name: Setup system and python environment
+        uses: ./.gitea/workflows/_env_setup
 
       # ---- BLOCKING CHECK ----
       - name: Unit tests (gate)

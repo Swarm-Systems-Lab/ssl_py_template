@@ -19,6 +19,6 @@
       ]
     }
   },
-  "postStartCommand": "uv sync --group dev && uv run pre-commit install",
+  "postStartCommand": "uv sync --frozen --all-extras && uv run pre-commit install",
   "remoteUser": "vscode"
 }

@@ -65,7 +65,14 @@ select = [
     "RUF",    # ruff-specific rules
     "S",
 ]
-ignore = []
+ignore = [
+    "D100",   # Missing docstring in public module
+    "D104",   # Missing docstring in public package
+    "E501",   # Line too long (handled by formatter)
+    "F403",
+    "F401",
+    "T201"
+]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S603"]

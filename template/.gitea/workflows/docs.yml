@@ -15,11 +15,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install system build dependencies
-        uses: ./.gitea/workflows/_sys-deps
-
-      - name: Prepare Python environment (dev+docs)
-        run: ./scripts/ci/setup-env.sh --extras dev,docs
+      - name: Setup system and python environment
+        uses: ./.gitea/workflows/_env_setup
 
       - name: Build documentation
         run: just docs-build

@@ -13,3 +13,8 @@ runs:
           ninja-build \
           pkg-config \
           python3-dev
+
+    - name: Prepare Python environment
+      shell: bash
+      run: |
+        ./scripts/ci/setup-env.sh

@@ -57,6 +57,7 @@ build/
 .pytest_cache/
 .coverage
 htmlcov/
+cov.xml
 .mypy_cache/
 .vscode/
 .idea/
@@ -73,6 +74,8 @@ external/
 ## Others
 /tmp
 /otuput
+
+_version.py
 
 # Doc site
 site
