@@ -18,8 +18,10 @@
    ```bash
    git clone https://github.com/jesusBV20/{{ project_name }}.git
    cd {{ project_name }}
-   uv sync --group dev --group docs
+   ./scripts/ci/setup-env.sh --extras dev,lint,tests,type-checking,pre-commit
    ```
+
+   Docs dependencies are isolated in the `tox -e docs` environment, so rerun `uv run tox -e docs` whenever you need to regenerate the site. If you want the docs toolchain in your shared venv, use `./scripts/ci/setup-env.sh --extras dev,docs`.
 
 3. **Activate Environment**:
    ```bash
@@ -82,10 +84,11 @@ uv run pip install -e .
 
 ## Quality Assurance
 
-- **Linting**: `uv run ruff check .`
-- **Formatting**: `uv run ruff format .`
-- **Testing**: `uv run pytest`
-- **Type Checking**: `uv run ty .`
+- **Linting & security**: `uv run tox -e lint` (includes `ruff check` and `ruff format --check`), `uv run tox -e security` (runs `semgrep`)
+- **Testing**: `uv run tox -e tests` (use `uv run tox -e tests-fast` for parallel, short runs)
+- **Type Checking**: `uv run tox -e type-checking`
+- **Pre-commit hooks**: `uv run tox -e pre-commit`
+- **Documentation** (when docs are enabled): `uv run tox -e docs` regenerates the MkDocs site (pass `-- mkdocs serve` when you need the dev server)
 
 ## CI/CD
 

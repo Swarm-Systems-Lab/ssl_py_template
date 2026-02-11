@@ -96,7 +96,7 @@ markers = [
 [tool.tox]
 # Use uv for fast, reproducible environments
 requires = ["tox-uv>=1.0"]
-env_list = ["lint", "tests", "tests-fast"]
+env_list = ["lint", "tests", "tests-fast", "py310", "py311", "py312", "py313", "py314"]
 
 [tool.tox.env_run_base]
 # Pass environment variables to test environments
@@ -117,4 +117,34 @@ commands = [
 [tool.tox.env.tests-fast]
 commands = [
     ["pytest", "tests", "-n", "auto", "-m", "not slow"],
+]
+
+[tool.tox.env.py310]
+base_python = ["python3.10"]
+commands = [
+    ["pytest", "tests"],
+]
+
+[tool.tox.env.py311]
+base_python = ["python3.11"]
+commands = [
+    ["pytest", "tests"],
+]
+
+[tool.tox.env.py312]
+base_python = ["python3.12"]
+commands = [
+    ["pytest", "tests"],
+]
+
+[tool.tox.env.py313]
+base_python = ["python3.13"]
+commands = [
+    ["pytest", "tests"],
+]
+
+[tool.tox.env.py314]
+base_python = ["python3.14"]
+commands = [
+    ["pytest", "tests"],
 ]

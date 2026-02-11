@@ -33,15 +33,15 @@ cd {{ project_name }}
 sudo apt update && sudo apt install -y build-essential cmake python3.10-dev python3.10-venv libeigen3-dev ninja-build
 
 # Sync with uv (creates .venv) and activate
-uv sync --group dev --group docs
+./scripts/ci/setup-env.sh --extras dev,lint,tests,type-checking,pre-commit
 source .venv/bin/activate
 
-# Install editable package and run tests
-uv run pip install -e .
-uv run pytest
+# Run checks
+just lint
+just security
+just typecheck
+just test
 
-# Build docs locally
-uv run mkdocs build
+# Build docs locally (when docs are enabled)
+just docs-build
 ```
-
-See [Prerequisites](golden-path/prereqs.md) for OS-specific setup and alternatives (pip/venv).

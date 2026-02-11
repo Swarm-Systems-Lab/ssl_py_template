@@ -28,6 +28,11 @@ def run_cmd(cmd: str, cwd: Path | None = None, env: dict[str, str] | None = None
     return output
 
 
+def run_just(target: str, cwd: Path | None = None) -> str:
+    """Invoke a Just target from the generated project."""
+    return run_cmd(f"just {target}", cwd=cwd)
+
+
 def copy_project(project_path: Path) -> Path:
     """Generate a project using the same flow as the justfile."""
     run_cmd(f"uv run copier copy --vcs-ref=HEAD --defaults {TEMPLATE_ROOT} {project_path}")

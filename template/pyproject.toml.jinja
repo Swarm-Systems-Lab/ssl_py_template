@@ -17,18 +17,43 @@ authors = [
 ]
 dependencies = []
 
-# --- PEP 735: Dependency Groups (The Modern Standard) ---
-[dependency-groups]
+# --- Optional dependencies for tooling ---
+[project.optional-dependencies]
+# Developer default: everything needed to run tox/just locally
 dev = [
+    "tox>=4.18",
+    "tox-uv>=1.9",
     "ruff>=0.9.0",
-    "ty>=0.0.14",
-    "pre-commit>=3.0",
     "semgrep>=1.54.0",
     "pytest>=7.0",
     "pytest-cov>=4.0",
+    "pytest-xdist>=3.5",
+    "pre-commit>=3.0",
+    "ty>=0.0.14",
+    "build>=1.2.2",
     "cibuildwheel>=2.23.3",
-    "twine",
-    "build"
+    "twine>=5.1.1",
+]
+# Targeted extras so tox envs stay reproducible
+lint = [
+    "ruff>=0.9.0",
+    "semgrep>=1.54.0",
+]
+tests = [
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+    "pytest-xdist>=3.5",
+]
+pre-commit = [
+    "pre-commit>=3.0",
+]
+type-checking = [
+    "ty>=0.0.14",
+]
+release = [
+    "build>=1.2.2",
+    "cibuildwheel>=2.23.3",
+    "twine>=5.1.1",
 ]
 {% if include_docs %}
 docs = [
@@ -97,6 +122,9 @@ ignore = [
     "F401",
 ]
 
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S603"]
+
 [tool.ruff.lint.pydocstyle]
 convention = "numpy"
 
@@ -107,7 +135,18 @@ indent-style = "space"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
-addopts = "-v --strict-markers"
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+    "-v",
+    "--tb=short",
+    "--strict-markers",
+]
+# Keep test artifacts only on failure for debugging
+tmp_path_retention_policy = "failed"
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+]
 
 [tool.coverage.run]
 source = ["src/{{ package_name }}"]
@@ -121,3 +160,138 @@ exclude_lines = [
     "raise NotImplementedError",
     "if __name__ == .__main__.:",
 ]
+
+# Use uv for fast, reproducible environments
+[tool.tox]
+requires = ["tox-uv>=1.0"]
+skipsdist = true
+env_list = [
+    "pre-commit",
+    "lint",
+    "security",
+    "tests",
+    "tests-fast",
+    "py310",
+    "py311",
+    "py312",
+    "py313",
+    "py314",
+    {% if include_docs %}
+    "docs",
+    {% endif %}
+]
+
+[tool.tox.env_run_base]
+# Pass environment variables to test environments
+passenv = ["*"]
+
+[tool.tox.env.pre-commit]
+description = "Run pre-commit hooks"
+skip_install = true
+deps = ["-e .[pre-commit]"]
+commands = [
+    ["pre-commit", "run", "--all-files", "--show-diff-on-failure"],
+]
+
+[tool.tox.env.lint]
+description = "Run ruff linting and formatting"
+skip_install = true
+deps = ["-e .[lint]"]
+commands = [
+    ["ruff", "check", "src", "tests"],
+    ["ruff", "format", "--check", "src", "tests"],
+]
+
+[tool.tox.env.security]
+description = "Run semgrep security scans"
+skip_install = true
+deps = ["-e .[lint]"]
+commands = [
+    ["semgrep", "--config", "p/ci", "--config", ".semgrep.yml"],
+]
+
+[tool.tox.env.type-checking]
+description = "Run ty type checks"
+deps = ["-e .[type-checking]"]
+commands = [
+    ["ty", "check"],
+]
+
+[tool.tox.env.tests]
+deps = ["-e .[tests]"]
+commands = [
+    [
+        "pytest",
+        "--cov={{ package_name }}",
+        "--cov-report",
+        "term",
+        "--cov-report",
+        "xml:cov.xml",
+    ],
+]
+
+[tool.tox.env.tests-fast]
+deps = ["-e .[tests]"]
+commands = [
+    ["pytest", "tests", "-n", "auto", "-m", "not slow"],
+]
+
+[tool.tox.env.build]
+description = "Build sdist and wheel artifacts"
+skip_install = true
+deps = ["-e .[release]"]
+commands = [
+    ["python", "-m", "build", "--sdist", "--wheel", "--outdir", "dist"],
+]
+
+[tool.tox.env.cibuildwheel]
+description = "Run cibuildwheel for multiplatform wheels"
+skip_install = true
+deps = ["-e .[release]"]
+commands = [
+    ["python", "-m", "cibuildwheel", "--output-dir", "dist"],
+]
+
+[tool.tox.env.py310]
+base_python = ["python3.10"]
+deps = ["-e .[tests]"]
+commands = [
+    ["pytest", "tests"],
+]
+
+[tool.tox.env.py311]
+base_python = ["python3.11"]
+deps = ["-e .[tests]"]
+commands = [
+    ["pytest", "tests"],
+]
+
+[tool.tox.env.py312]
+base_python = ["python3.12"]
+deps = ["-e .[tests]"]
+commands = [
+    ["pytest", "tests"],
+]
+
+[tool.tox.env.py313]
+base_python = ["python3.13"]
+deps = ["-e .[tests]"]
+commands = [
+    ["pytest", "tests"],
+]
+
+[tool.tox.env.py314]
+base_python = ["python3.14"]
+deps = ["-e .[tests]"]
+commands = [
+    ["pytest", "tests"],
+]
+
+{% if include_docs %}
+[tool.tox.env.docs]
+description = "Build the MkDocs site"
+deps = ["-e .[docs]"]
+commands = [
+    ["mkdocs", "build", "--clean", "--strict"],
+]
+{% endif %}

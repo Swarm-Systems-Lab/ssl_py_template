@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from conftest import run_cmd
+from conftest import run_cmd, run_just
 
 
 def test_project_files_created(project_path: Path):
@@ -26,9 +26,8 @@ def test_git_repo_initialized(project_path: Path):
     run_cmd("git status -sb", cwd=project_path)
 
 
-def test_project_can_lock_and_run_tests(project_path: Path):
-    """Ensure dependency locking and tests run in a fresh project."""
-    run_cmd("uv lock", cwd=project_path)
+def test_project_can_setup_and_run_tests(project_path: Path):
+    """Ensure the generated just workflow can lock dependencies and run tests."""
+    run_just("setup", project_path)
     assert (project_path / "uv.lock").exists()
-    run_cmd("bash ./scripts/ci/setup-env.sh", cwd=project_path)
-    run_cmd("bash ./scripts/ci/test.sh", cwd=project_path)
+    run_just("test", project_path)

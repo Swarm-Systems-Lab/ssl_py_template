@@ -17,7 +17,9 @@ cd my-new-project
 
 # Start developing
 uv sync --group dev
-pytest
+uv run tox -e tests
+
+For linting, use `uv run tox -e lint` (this runs `ruff check` and `ruff format --check`), and `uv run tox -e security` for security scans with semgrep. When documentation is installed, run `uv run tox -e docs` to rebuild the MkDocs site.
 ```
 
 **What you get:**

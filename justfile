@@ -33,8 +33,8 @@ generate OUTPUT="./.test_projects/just_project":
     @echo ""
     @echo "To test it:"
     @echo "  cd {{OUTPUT}}"
-    @echo "  uv sync"
-    @echo "  pytest"
+    @echo "  just setup"
+    @echo "  just test"
 
 # Clean up test artifacts and generated projects
 clean:
@@ -50,6 +50,10 @@ clean:
 list:
     uv run tox list
 
+# Run tests across multiple Python versions
+test-multi-py:
+    uv run tox -e py310,py311,py312,py313,py314
+
 # Show help
 help:
     @echo "SSL Python Template Development Commands"
@@ -61,6 +65,7 @@ help:
     @echo "Testing:"
     @echo "  just test         - Run all metatests with tox (recommended)"
     @echo "  just test-fast    - Run tests in parallel, skip slow"
+    @echo "  just test-multi-py - Run tests across Python 3.10-3.14"
     @echo "  just test-pytest  - Run tests directly with pytest"
     @echo "  just test-one TEST - Run specific test matching TEST"
     @echo "  just lint         - Run linting on test code"
