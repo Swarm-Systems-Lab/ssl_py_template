@@ -1,9 +1,9 @@
-site_name: {{ project_name }}
-site_description: {{ description }}
-site_author: {{ author_name }}
-copyright: Copyright &copy; 2024 {{ author_name }}
+site_name: "SSL pure python copier template"
+site_description: "SSL pure python copier template"
+site_author: "SSL pure python copier template"
+copyright: Copyright &copy; 2024 jose
 
-repo_url: {{ repo_url }}
+repo_url: "https://gitea.lyapunov.local"
 
 theme:
   name: material
@@ -47,11 +47,8 @@ nav:
   - Golden Path:
       - Development Setup: golden-path.md
       - Prerequisites: golden-path/prereqs.md
+      - Project Structure: golden-path/structure.md
       - Toolchain & Build: golden-path/toolchain.md
       - Architectural Decisions: golden-path/adrs.md
       - Tutorials: golden-path/tutorials.md
-  - Usage: usage.md
-  - API Reference: api.md
-  - Examples: examples.md
-  - Contributing: contributing.md
-  - Troubleshooting: troubleshooting.md
+  - Copier: copier.md

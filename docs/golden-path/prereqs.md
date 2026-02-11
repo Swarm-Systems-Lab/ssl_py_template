@@ -1,67 +1,76 @@
 ```markdown
-# Prerequisites (Ubuntu / Debian)
+# Prerequisites (Linux host & DevContainer)
 
-This page lists system-level prerequisites and quick install commands for a typical Ubuntu/Debian development environment. The Golden Path in this repo assumes these system packages are available.
+This project is optimized for **Linux (Ubuntu/Debian)** environments. For other operating systems, we exclusively support development via **DevContainers**.
 
-## Install system packages (Ubuntu / Debian)
+## 🚀 Option 1: DevContainer (Recommended)
 
-Run these commands on a clean Ubuntu 22.04+ or Debian system:
+This is the easiest way to get started. It uses Docker to create a perfect mirror of the production environment, including all C++ libraries and tools.
+
+**Requirements**:
+- Docker installed and running.
+- [Visual Studio Code](https://code.visualstudio.com/).
+- [Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) for VS Code.
+
+**Setup**:
+1. Clone the repository.
+2. Open the folder in VS Code.
+3. When prompted "Reopen in Container", click **Yes**.
+4. Once loaded, the environment is fully ready. Run `just setup` in the terminal inside VS Code.
+
+## 🐧 Option 2: Host Installation (Linux Only)
+
+If you prefer to run directly on your host machine, ensure you have the following system packages:
+
+### Install system packages
+
+Run these commands on Ubuntu 22.04+ or Debian:
 
 ```bash
 sudo apt update
 sudo apt install -y build-essential cmake pkg-config git curl python3.10 python3.10-venv python3.10-dev python3-pip ninja-build libeigen3-dev gdb
 ```
 
-Notes:
-- `build-essential` installs `gcc`/`g++` and `make`.
-- `cmake` should be version >= 3.15. If the distro package is older, install a newer CMake from kitware or use a snap/homebrew.
-- `libeigen3-dev` provides system Eigen headers; CMake will also fetch Eigen if not present.
+### Install Project Tools (`uv` & `just`)
 
-## Install `uv` (recommended project manager)
+We use `uv` for Python management and `just` as a task runner.
 
-The repository uses `uv` for reproducible virtualenv and task management. Install with:
-
+**Install `uv`**:
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
-# or use your package manager if available
 ```
 
-After installing `uv`, run the project sync (see Golden Path docs):
+**Install `just`**:
+```bash
+# Via pre-built binary
+curl --proto '=https' --tlsv1.2 -sSf https://just.systems/install.sh | bash -s -- --to ~/bin
+# Ensure ~/bin is in your PATH
+```
+
+## Clone and Setup
+
+After installing the prerequisites, run the project sync:
 
 ```bash
 git clone <repo-url>
 cd {{ project_name }}
-uv sync --group dev --group docs
-source .venv/bin/activate
+just setup
 ```
 
-## Alternative: pip + venv
+The `just setup` command will:
+1. Create a `.venv` using `uv`.
+2. Sync all dependencies for development and documentation.
+3. Install the package in editable mode (`pip install -e .`).
+4. Initialize `pre-commit` hooks.
 
-If you prefer not to use `uv`, use a standard `venv` workflow:
+## Troubleshooting
 
-```bash
-python3.10 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip setuptools wheel
-pip install -e .
-```
+- **Python version**: The project requires Python 3.10+. `uv` will attempt to find/install it automatically.
+- **C++ compilation**: If you see errors related to `Eigen` or `pybind11`, ensure `build-essential` and `cmake` are correctly installed.
+- **Permission errors**: Avoid using `sudo` with `uv` or `pip` inside the virtual environment.
 
-Notes on Python headers:
-- On Debian/Ubuntu, `python3.10-dev` provides headers required to build C++ extensions.
+---
 
-## Debugging & Build Tools
-
-- `ninja-build` — fast CMake backend; recommended but optional.
-- `gdb` / `lldb` — for native debugging of compiled extensions.
-- `pkg-config` — helps CMake find system libraries.
-
-## Reproducible environments
-
-For reproducible development, consider using the provided devcontainer (see `.devcontainer/`) or a Dockerfile to match CI environments.
-
-## Windows / macOS notes
-
-- macOS: install `cmake`, `ninja`, and `eigen` via Homebrew (`brew install cmake ninja eigen`). Also install Xcode command line tools: `xcode-select --install`.
-- Windows: Use Visual Studio 2019+ (Desktop development with C++ workload). Use the Developer Command Prompt for builds.
+**Note**: Host-based development is only supported on Linux. Windows and macOS users should use **Option 1 (DevContainer)** to ensure compatibility with the project's C++ and CI/CD requirements.
 
 ```

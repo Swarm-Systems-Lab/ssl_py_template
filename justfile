@@ -1,64 +1,74 @@
-# justfile - placed in your project root
-
-# Setup the development environment (dev deps only by default)
+# Install template development dependencies
 setup:
-    ./scripts/ci/setup-env.sh
+    uv sync
+    @echo "✅ Dependencies installed"
 
-# Sync all dependency groups
-sync:
-    ./scripts/ci/setup-env.sh --all-groups
-
-# Build and install the package in development mode
-build:
-    uv build
-
-# Clean build artifacts
-clean:
-    rm -rf build dist src/{{ package_name }}.egg-info .pytest_cache .ruff_cache __pycache__ .venv
-    uv clean
-
-# Run the basic usage example
-example:
-    uv run python examples/basic_usage.py
-
-# Run pre-commit checks
-pre-commit:
-    ./scripts/ci/pre-commit.sh
-
-# Run lint checks
-lint:
-    ./scripts/ci/lint.sh
-
-# Run type checks
-typecheck:
-    ./scripts/ci/typecheck.sh
-
-# Run the full local CI pipeline
-ci-local:
-    ./scripts/ci/run_locally.sh
-
-# Test CI workflow locally with act
-act:
-    ./scripts/ci/test_workflows.sh
-
-# Run tests (fast, no coverage)
+# Run all template metatests with tox (recommended)
 test:
-    ./scripts/ci/test.sh
+    uv run tox -e tests
 
-# Run security scans
-security:
-    ./scripts/ci/semgrep.sh
+# Run tests in parallel, skip slow tests (fast)
+test-fast:
+    uv run tox -e tests-fast
 
-# Start the documentation server (installs docs deps on demand)
-docs:
-    ./scripts/ci/setup-env.sh --groups dev,docs
-    uv run mkdocs serve
+# Run tests directly with pytest
+test-pytest:
+    uv run pytest tests/ -v
 
-# Build documentation
-docs-build:
-    ./scripts/ci/setup-env.sh --groups dev,docs
-    uv run mkdocs build
+# Run specific test
+test-one TEST:
+    uv run pytest tests/ -v -k {{TEST}}
 
-# Full CI simulation (do this before pushing!)
-check-all: lint test
-    uv run ty check
+# Run linting on template metatest code
+lint:
+    uv run tox -e lint
+
+# Generate a test project locally for manual inspection
+generate OUTPUT="./.test_projects/just_project":
+    uv run copier copy --vcs-ref=HEAD --defaults . {{OUTPUT}}
+    git -C {{OUTPUT}} init
+    git -C {{OUTPUT}} add .
+    git -C {{OUTPUT}} commit -m "Initial commit"
+    @echo "✅ Test project generated at: {{OUTPUT}}"
+    @echo ""
+    @echo "To test it:"
+    @echo "  cd {{OUTPUT}}"
+    @echo "  uv sync"
+    @echo "  pytest"
+
+# Clean up test artifacts and generated projects
+clean:
+    rm -rf .test_projects
+    rm -rf tests/__pycache__
+    rm -rf tests/.pytest_cache
+    rm -rf .tox
+    rm -rf .pytest_cache
+    find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
+    @echo "✅ Template test artifacts cleaned"
+
+# List all tox environments
+list:
+    uv run tox list
+
+# Show help
+help:
+    @echo "SSL Python Template Development Commands"
+    @echo "========================================"
+    @echo ""
+    @echo "Setup:"
+    @echo "  just setup        - Install dependencies with uv"
+    @echo ""
+    @echo "Testing:"
+    @echo "  just test         - Run all metatests with tox (recommended)"
+    @echo "  just test-fast    - Run tests in parallel, skip slow"
+    @echo "  just test-pytest  - Run tests directly with pytest"
+    @echo "  just test-one TEST - Run specific test matching TEST"
+    @echo "  just lint         - Run linting on test code"
+    @echo ""
+    @echo "Development:"
+    @echo "  just generate     - Generate test project for manual inspection"
+    @echo "  just clean        - Clean test artifacts"
+    @echo "  just list         - List all tox environments"
+    @echo ""
+    @echo "Note: These commands are for TEMPLATE DEVELOPMENT only."
+    @echo "      Generated projects get their own justfile."

@@ -1,93 +1,97 @@
 # {{ project_name }}
 
-> **Warning — AI-generated content:** This documentation page was largely
-> generated with the assistance of an AI. Please verify examples and
-> installation instructions before relying on them in critical workflows.
+Welcome to the documentation for **{{ project_name }}**!
 
-High-performance Python bindings for the Lie++ C++ library, providing efficient operations on Lie groups commonly used in robotics, computer vision, and geometric computing.
+{{ description }}
 
-## What is {{ project_name }}?
+## Overview
 
-{{ project_name }} brings the power of C++ Lie group mathematics to Python with zero-copy NumPy integration. It supports:
+This project follows the **Swarm Systems Lab (SSL) Golden Path** - a standardized, battle-tested approach to Python project development that emphasizes:
 
-- **SO(3)**: 3D rotations
-- **SE(3)**: 3D rigid body transformations (rotation + translation)
-- **SE₂(3)**: Extended rigid body transformations (rotation + translation + velocity)
-
-Built on top of the [Lie++](https://github.com/jesusBV20/Lie-plusplus) library, it offers:
-
-- 🚀 **Performance**: C++ speed with Python convenience
-- 🔢 **NumPy Integration**: Seamless array operations
-- 🧮 **Mathematical Rigor**: Verified group properties and Jacobians
-- 🛠️ **Easy Installation**: Automatic dependency management
+- **⚡ Speed**: Lightning-fast tooling with `uv` and `ruff`
+- **🔒 Quality**: Automated linting, testing, and security scanning
+- **📦 Reproducibility**: Consistent environments across local dev, CI, and production
+- **📚 Documentation**: Auto-generated API docs and comprehensive guides
+- **🚀 Developer Experience**: One-command setup, clear task runners, and DevContainer support
 
 ## Quick Start
 
-```python
-import numpy as np
-import lieplusplus as lie
-
-# Create a 3D rotation
-R = lie.SO3.exp(np.array([0.1, 0.2, 0.3]))
-print("Rotation matrix:")
-print(R.matrix())
-
-# Create a 3D pose
-T = lie.SE3.exp(np.array([0.1, 0.2, 0.3, 1.0, 2.0, 3.0]))
-print("Transformation matrix:")
-print(T.matrix())
-
-# Compose transformations
-T2 = lie.SE3.exp(np.array([0.0, 0.0, 0.0, 0.5, 0.0, 0.0]))
-result = T * T2
-print("Composed transformation:")
-print(result.matrix())
-```
-
-## Installation
+Get up and running in minutes:
 
 ```bash
-pip install lieplusplus-py
-```
-
-For development:
-```bash
-git clone https://github.com/jesusBV20/{{ project_name }}.git
+# Clone the repository
+git clone {{ repo_url }}
 cd {{ project_name }}
-uv sync --group dev
-pip install -e .
+
+# Setup development environment (installs uv if needed)
+just setup
+
+# Run tests to verify everything works
+just test
+
+# Start coding!
+uv run python -c "import {{ package_name }}; print('Ready to go!')"
 ```
 
-## Architecture
+{% if include_docs %}
+## Documentation Structure
 
-{{ project_name }} is built as a hybrid Python/C++ package:
-
-- **Python Layer**: Pure Python interface with type hints and documentation
-- **C++ Bindings**: pybind11 generates efficient bindings to Lie++ classes
-- **Core Library**: Lie++ provides the mathematical implementations
-- **Dependencies**: Eigen3 for linear algebra, automatic fetching if needed
-
-The package uses scikit-build-core for reproducible builds and setuptools-scm for versioning.
+- **[Golden Path](golden-path.md)**: Understanding the development approach and toolchain
+- **[Usage Guide](usage.md)**: How to use {{ project_name }} in your projects
+- **[API Reference](api.md)**: Complete API documentation
+- **[Contributing](contributing.md)**: Guidelines for contributing
+- **[Troubleshooting](troubleshooting.md)**: Solutions to common issues
+{% endif %}
 
 ## Key Features
 
-- **Group Operations**: Exponentiation, logarithm, composition, inversion
-- **Jacobians**: Analytical derivatives for optimization
-- **NumPy Compatibility**: All operations work with NumPy arrays
-- **Type Safety**: Full type hints and runtime checks
-- **Cross-Platform**: Works on Linux, macOS, and Windows
+✨ **Modern Python Tooling**
+:   Built with `uv`, `just`, `ruff`, and `hatch` for a streamlined developer experience
 
-## Use Cases
+🧪 **Quality Assurance**
+:   Pre-configured testing with `pytest`, type checking with `mypy`, and security scanning with `semgrep`
 
-- **Robotics**: Forward/inverse kinematics, motion planning
-- **Computer Vision**: Structure from motion, SLAM
-- **Geometric Computing**: Optimization on manifolds
-- **Research**: Prototyping geometric algorithms
+📦 **Standardized Structure**
+:   Follows Python best practices with `src/` layout and PEP 517/660 compliance
 
-## Contributing
+🔄 **CI/CD Ready**
+:   Gitea Workflows (GitHub Actions compatible) for automated testing and deployment
 
-We welcome contributions! See the [Golden Path](golden-path.md) for development setup and [Contributing](contributing.md) for guidelines.
+{% if use_docker %}
+🐳 **DevContainer Support**
+:   One-click development environment with all dependencies pre-configured
+{% endif %}
 
-## License
+{% if include_docs %}
+📚 **Beautiful Documentation**
+:   Auto-generated docs with MkDocs Material theme and `mkdocstrings`
+{% endif %}
 
-GPL-3.0-or-later
+## Project Philosophy
+
+{{ project_name }} embraces the SSL Golden Path philosophy:
+
+1. **Consistency Over Configuration**: Standardized tooling reduces cognitive load
+2. **Automation Over Repetition**: Let CI handle quality checks automatically
+3. **Developer Experience First**: Fast tools, clear documentation, easy onboarding
+4. **Reproducibility Everywhere**: Identical environments from dev to production
+
+## Next Steps
+
+- 📖 Read the [Golden Path Guide](golden-path.md) to understand the development workflow
+- 🔧 Check the [Prerequisites](golden-path/prereqs.md) for system requirements
+- 💻 Learn about the [Toolchain](golden-path/toolchain.md) and build process
+{% if include_examples %}
+- 🎯 Explore the [Examples](examples.md) to see {{ project_name }} in action
+{% endif %}
+- 🤝 Review [Contributing Guidelines](contributing.md) before making changes
+
+## Support & Community
+
+- 🐛 **Issues**: Report bugs or request features on [{{ repo_url }}]({{ repo_url }}/issues)
+- 📧 **Contact**: {{ author_email }}
+- 📄 **License**: {{ license }}
+
+---
+
+**Ready to dive in?** Start with the [Golden Path](golden-path.md) to set up your development environment!

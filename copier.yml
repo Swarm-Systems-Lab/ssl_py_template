@@ -4,7 +4,7 @@ project_name:
     help: "What is the name of the project?"
     default: "my-awesome-project"
     validator: >-
-        {% if not (project_name | regex_match('^[a-zA-Z0-9_-]+$')) %}
+        {% if not (project_name | regex_search('^[a-zA-Z0-9_-]+$')) %}
         Project name must contain only letters, numbers, hyphens, and underscores.
         {% endif %}
 
@@ -13,19 +13,21 @@ package_name:
     help: "What is the Python package name (import name)?"
     default: "{{ project_name.replace('-', '_').replace(' ', '_') }}"
     validator: >-
-        {% if not (package_name | regex_match('^[a-zA-Z_][a-zA-Z0-9_]*$')) %}
+        {% if not (package_name | regex_search('^[a-zA-Z_][a-zA-Z0-9_]*$')) %}
         Package name must be a valid Python identifier.
         {% endif %}
 
 author_name:
     type: str
     help: "Who is the lead developer?"
+    default: "Your Name"
 
 author_email:
     type: str
     help: "What is the author's email?"
+    default: "your.email@example.com"
     validator: >-
-        {% if not (author_email | regex_match('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')) %}
+        {% if not (author_email | regex_search('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')) %}
         Please enter a valid email address.
         {% endif %}
 
@@ -64,17 +66,4 @@ include_examples:
     default: true
     help: "Include examples directory?"
 
-_copier_conf:
-    templates_suffix: .jinja
-    exclude:
-        - uv.lock
-        - .git/
-        - __pycache__/
-        - "*.pyc"
-        - .pytest_cache/
-        - .ruff_cache/
-        - site/
-        - src/{{ package_name }}.egg-info/
-    tasks:
-        - ["uv", "sync", "--group", "dev"]
-        - ["uv", "sync", "--group", "docs"]
+_subdirectory: "template"

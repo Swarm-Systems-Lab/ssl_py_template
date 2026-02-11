@@ -1,3 +1,7 @@
+# SSL Python Template - Metatesting Environment
+# This pyproject.toml is for the TEMPLATE REPOSITORY, not for generated projects
+# Generated projects get their own pyproject.toml from template/pyproject.toml
+
 [build-system]
 requires = [
     "hatchling",
@@ -6,46 +10,27 @@ requires = [
 build-backend = "hatchling.build"
 
 [project]
-name = "{{ project_name }}"
+name = "ssl_py_template"
 dynamic = ["version"]
-description = "{{ description }}"
+description = "SSL python template"
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "{{ license }}" }
-authors = [
-    { name = "{{ author_name }}", email = "{{ author_email }}" }
-]
-dependencies = []
-
-# --- PEP 735: Dependency Groups (The Modern Standard) ---
-[dependency-groups]
-dev = [
+dependencies = [
+    "copier>=9.0.0",
     "ruff>=0.9.0",
     "ty>=0.0.14",
     "pre-commit>=3.0",
     "semgrep>=1.54.0",
     "pytest>=7.0",
     "pytest-cov>=4.0",
-    "cibuildwheel>=2.23.3",
-    "twine",
-    "build"
-]
-{% if include_docs %}
-docs = [
+    "pytest-xdist>=3.5",  # Parallel test execution
+    "tomli>=1.2.0; python_version < '3.11'",
+    "tox>=4.0",
+    "tox-uv>=1.0",
     "mkdocs>=1.5.0",
     "mkdocs-material>=9.0.0",
     "mkdocstrings[python]>=0.24.0",
 ]
-{% endif %}
-{% if include_examples %}
-examples = [
-    "matplotlib>=3.7",
-    "matplotlib-inline>=0.1.6,<0.3",
-    "IPython>=8.0",
-    "ipykernel",
-]
-{% endif %}
-
 # --- Hatch Configuration ---
 [tool.hatch.metadata]
 allow-direct-references = true
@@ -57,26 +42,13 @@ source = "vcs"
 local_scheme = "no-local-version"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/ssl_simulator"]
+# Test-only project - include test files for editable install
+packages = []
+include = ["tests/**/*"]
 
-[tool.hatch.build.targets.sdist]
-include = ["src", "README.md", "LICENSE"]
-exclude = ["tests", "examples", "output"]
-
-[[tool.uv.index]]
-name = "internal-repo"
-url = "http://192.168.88.250:3000/api/packages/Swarm-Systems-Lab/pypi/simple/"
-explicit = true
-
-[tool.hatch.build.targets.sdist]
-include = ["src", "README.md", "LICENSE"]
-exclude = ["tests", "examples", "output"]
-
-# --- Tool Configuration ---
 [tool.ruff]
 line-length = 100
-exclude = ["output"]
-target-version = "py310" # Checks python 3.10 works
+target-version = "py310"
 
 [tool.ruff.lint]
 select = [
@@ -93,13 +65,10 @@ select = [
     "RUF",    # ruff-specific rules
     "S",
 ]
-ignore = [
-    "D100",   # Missing docstring in public module
-    "D104",   # Missing docstring in public package
-    "E501",   # Line too long (handled by formatter)
-    "F403",
-    "F401",
-]
+ignore = []
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S603"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "numpy"
@@ -111,17 +80,41 @@ indent-style = "space"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
-addopts = "-v --strict-markers"
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+    "-v",
+    "--tb=short",
+    "--strict-markers",
+]
+# Keep test artifacts only on failure for debugging
+tmp_path_retention_policy = "failed"
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+]
 
-[tool.coverage.run]
-source = ["src/{{ package_name }}"]
-omit = ["tests/*", "examples/*"]
+[tool.tox]
+# Use uv for fast, reproducible environments
+requires = ["tox-uv>=1.0"]
+env_list = ["lint", "tests", "tests-fast"]
 
-[tool.coverage.report]
-exclude_lines = [
-    "pragma: no cover",
-    "def __repr__",
-    "raise AssertionError",
-    "raise NotImplementedError",
-    "if __name__ == .__main__.:",
+[tool.tox.env_run_base]
+# Pass environment variables to test environments
+passenv = ["*"]
+
+[tool.tox.env.lint]
+skip_install = true
+commands = [
+    ["ruff", "check", "tests"],
+    ["ruff", "format", "--check", "tests"],
+]
+
+[tool.tox.env.tests]
+commands = [
+    ["pytest", "tests"],
+]
+
+[tool.tox.env.tests-fast]
+commands = [
+    ["pytest", "tests", "-n", "auto", "-m", "not slow"],
 ]
