@@ -30,6 +30,25 @@ just setup
 just test
 ```
 
+**What just setup does**:
+1. Locks dependencies (`uv lock`)
+2. Creates virtual environment in `.venv/`3. Installs development dependencies (dev, lint, tests, type-checking, pre-commit)
+4. Installs the package in editable mode
+
+**Available just tasks** - run `just --list` to see all:
+- `just test` - Run full test suite (what CI runs)
+- `just test-fast` - Quick parallel tests (skip slow tests)
+- `just test-multi-py` - Test on Python 3.10-3.14
+- `just lint` - Check code style
+- `just typecheck` - Check types
+- `just security` - Run security scans
+- `just check-all` - Full CI simulation (run before pushing!)
+- `just build` - Build package
+{% if include_docs %}- `just docs` - Start doc server at http://localhost:8000
+{% endif %}
+
+See the [Golden Path](golden-path.md#just-tasks-reference) for a complete reference of all tasks.
+
 ### What `just setup` Does
 
 1. Installs `uv` package manager (if not already installed)
@@ -108,11 +127,18 @@ git checkout -b fix/issue-description
 # Add tests in tests/
 # Update docs if needed
 
-# Run quality checks frequently
+# Run quality checks frequently during development
+just test-fast     # Quick test run (parallel, skip slow)
+just test-one test_my_feature  # Run specific test
 just lint          # Check code style
 just typecheck     # Check types
-just test          # Run tests
+
+# Before committing, run the full suite
+just test          # Full test suite with coverage
+just check-all     # Everything (lint, security, test, typecheck, pre-commit)
 ```
+
+**Pro tip**: Use `just test-fast` during development for rapid iteration, then `just check-all` before pushing to catch everything CI will check.
 
 ### 4. Commit Your Changes
 

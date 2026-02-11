@@ -77,7 +77,7 @@ security:
 {% if include_docs %}
 # Start the documentation server (serves while watching for changes)
 docs:
-    uv run tox -e docs -- mkdocs serve --livereload
+    uv run --with '.[docs]' mkdocs serve --livereload
 
 # Build documentation
 docs-build:

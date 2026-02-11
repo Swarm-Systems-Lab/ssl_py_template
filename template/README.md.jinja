@@ -2,6 +2,8 @@
 
 {{ description }}
 
+⚠️ **Warning:** This project is a work in progress and uses Generative AI for both documentation and code generation.
+
 ## Installation
 
 ```bash
@@ -20,24 +22,112 @@ print(result)
 
 ## Development
 
-This project follows the golden path developer setup.
+This project follows the **SSL Golden Path** for streamlined Python development.
 
-- Use `uv` for dependency management.
-- Run `uv sync --group dev` to install development dependencies.
-- Use `ruff` for linting and formatting.
-- Run tests with `pytest`.
+### Quick Setup
+
+```bash
+# Clone the repository
+git clone {{ repo_url }}
+cd {{ project_name }}
+
+# One-command setup (installs uv, creates .venv, installs dependencies)
+just setup
+
+# Verify everything works
+just test
+```
+
+### Common Commands
+
+All project tasks are managed via `just`. Run `just --list` to see all available commands.
+
+**Essential commands:**
+```bash
+just setup          # Initial environment setup
+just test           # Run full test suite (what CI runs)
+just test-fast      # Quick parallel tests (skip slow tests)
+just lint           # Check code style
+just typecheck      # Check types
+just security       # Run security scans
+just check-all      # Full CI simulation (run before pushing!)
+just build          # Build package
+{% if include_docs %}
+just docs           # Start documentation server
+{% endif %}
+```
+
+**Testing workflows:**
+```bash
+just test-one test_name      # Run specific test
+just test-multi-py           # Test on Python 3.10-3.14
+uv run pytest -vv            # Verbose output
+uv run pytest --pdb          # Debug on failure
+```
+
+### Development Tools
+
+- **Package Manager**: [`uv`](https://github.com/astral-sh/uv) - Fast Rust-based Python package manager
+- **Task Runner**: [`just`](https://github.com/casey/just) - Command runner for project tasks
+- **Linting**: [`ruff`](https://github.com/astral-sh/ruff) - Fast linter and formatter
+- **Type Checking**: `ty` (mypy wrapper) - Static type analysis
+- **Testing**: `pytest` with coverage and parallel execution
+- **Security**: `semgrep` - Security vulnerability scanning
+
+### Project Structure
+
+```
+{{ project_name }}/
+├── src/{{ package_name }}/     # Source code (importable package)
+├── tests/                      # Test files (mirrors src structure)
+{% if include_docs %}
+├── docs/                       # Documentation (MkDocs)
+{% endif %}
+{% if include_examples %}
+├── examples/                   # Usage examples
+{% endif %}
+├── pyproject.toml              # Project metadata and dependencies
+├── justfile                    # Task definitions
+└── uv.lock                     # Locked dependencies
+```
 
 {% if include_docs %}
 ## Documentation
 
-Documentation is available at [{{ repo_url }}/blob/main/docs]({{ repo_url }}/blob/main/docs) or build locally with `mkdocs serve`.
+{% if repo_url %}
+Full documentation is available at [{{ repo_url }}/blob/main/docs]({{ repo_url }}/blob/main/docs)
+{% else %}
+Full documentation is available in the `docs/` directory.
+{% endif %}
+
+**Build locally:**
+```bash
+just docs        # Start server at http://localhost:8000 with live reload
+just docs-build  # Build static documentation
+```
 {% endif %}
 
 {% if include_examples %}
 ## Examples
 
 See the [examples/](examples/) directory for usage examples.
+
+**Run the basic example:**
+```bash
+just example
+# Or directly:
+uv run python examples/basic_usage.py
+```
 {% endif %}
+
+## Contributing
+
+Contributions are welcome! Please see [CONTRIBUTING.md](docs/contributing.md) for guidelines.
+
+**Before submitting a PR:**
+```bash
+just check-all  # Runs lint, security, test, typecheck, pre-commit
+```
 
 ## License
 

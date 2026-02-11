@@ -2,6 +2,8 @@
 
 [![Template Metatests](https://img.shields.io/badge/tests-passing-brightgreen)](https://github.com/SwarmSystemsLab/ssl_py_template)
 
+⚠️ **Warning:** This project is a work in progress and uses Generative AI for both documentation and code generation.
+
 A [Copier](https://copier.readthedocs.io/) template for creating Python projects following SSL (Swarm Systems Lab) development standards.
 
 ## 📦 For Users: Creating a New Project

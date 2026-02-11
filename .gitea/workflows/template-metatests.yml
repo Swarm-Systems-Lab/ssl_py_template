@@ -13,31 +13,40 @@ jobs:
     timeout-minutes: 20
 
     steps:
-      - name: Checkout template repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
-      - name: Install uv
+      - name: Setup Python environment
         run: |
-          curl -LsSf https://astral.sh/uv/install.sh | sh
-          echo "$HOME/.local/bin" >> $GITHUB_PATH
+          # Install uv if not available
+          if ! command -v uv >/dev/null 2>&1; then
+            curl -LsSf https://astral.sh/uv/install.sh | sh
+            export PATH="$HOME/.local/bin:$PATH"
+          fi
 
-      - name: Install dependencies
+          # Install just if not available
+          if ! command -v just >/dev/null 2>&1; then
+            curl --proto '=https' --tlsv1.2 -sSf https://just.systems/install.sh | bash -s -- --to ~/.local/bin
+            export PATH="$HOME/.local/bin:$PATH"
+          fi
+
+      - name: Setup template development environment
         run: |
-          uv sync
+          export PATH="$HOME/.local/bin:$PATH"
+          just setup
 
-      - name: Run template metatests
+      - name: Configure Git
         run: |
-          uv run pytest tests/ -v --tb=short
+          git config --global user.name "CI"
+          git config --global user.email "ci@example.com"
 
-      - name: Archive failed test projects
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: failed-test-projects
-          path: .test_projects/
-          retention-days: 7
+      # ---- BLOCKING CHECK ----
+      - name: Template metatests (gate)
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          just test
+
+      - name: Lint template code
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          just lint

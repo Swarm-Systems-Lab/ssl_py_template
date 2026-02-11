@@ -23,7 +23,7 @@ Get up and running in minutes:
 git clone {{ repo_url }}
 cd {{ project_name }}
 
-# Setup development environment (installs uv if needed)
+# One-command setup (installs uv if needed, creates .venv, installs deps)
 just setup
 
 # Run tests to verify everything works
@@ -33,13 +33,18 @@ just test
 uv run python -c "import {{ package_name }}; print('Ready to go!')"
 ```
 
+**Next steps:**
+- 📖 See all available commands: `just --list`
+- 🚀 Learn the workflows: [Usage Guide](usage.md)
+- 🛠️ Understand the toolchain: [Golden Path](golden-path.md)
+
 {% if include_docs %}
 ## Documentation Structure
 
-- **[Golden Path](golden-path.md)**: Understanding the development approach and toolchain
-- **[Usage Guide](usage.md)**: How to use {{ project_name }} in your projects
-- **[API Reference](api.md)**: Complete API documentation
-- **[Contributing](contributing.md)**: Guidelines for contributing
+- **[Usage Guide](usage.md)**: Practical usage instructions, common workflows, and just tasks reference
+- **[Golden Path](golden-path.md)**: Development approach, toolchain explanations, and complete just tasks documentation
+- **[Contributing](contributing.md)**: Guidelines for contributing code, tests, and documentation
+- **[API Reference](api.md)**: Complete API documentation auto-generated from docstrings
 - **[Troubleshooting](troubleshooting.md)**: Solutions to common issues
 {% endif %}
 
@@ -76,9 +81,36 @@ uv run python -c "import {{ package_name }}; print('Ready to go!')"
 3. **Developer Experience First**: Fast tools, clear documentation, easy onboarding
 4. **Reproducibility Everywhere**: Identical environments from dev to production
 
+## Common Tasks
+
+Get productive immediately with these essential commands:
+
+```bash
+# Development
+just setup           # Initial environment setup
+just test            # Run full test suite
+just test-fast       # Quick parallel tests
+just lint            # Check code style
+just typecheck       # Check types
+just check-all       # Full CI simulation
+
+# Building
+just build           # Build package
+{% if include_docs %}
+# Documentation
+just docs            # Start doc server (http://localhost:8000)
+just docs-build      # Build static docs
+{% endif %}
+```
+
+**Pro tip**: Run `just --list` to see all available commands, or check the [Usage Guide](usage.md) for detailed workflows.
+
 ## Next Steps
 
+- 🚀 Read the [Usage Guide](usage.md) for practical examples and workflows
+- 🛠️ Explore the [Golden Path](golden-path.md) to understand the development philosophy
 - 🤝 Review [Contributing Guidelines](contributing.md) before making changes
+- 📚 Browse the [API Reference](api.md) for detailed documentation
 
 ## Support & Community
 
