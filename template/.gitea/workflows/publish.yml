@@ -16,7 +16,10 @@ jobs:
 
       - name: Extract version
         id: version
-        run: echo "version=${GITEA_REF#refs/tags/v}" >> $GITEA_OUTPUT
+        run: |
+          REF="${GITEA_REF:-$GITHUB_REF}"
+          OUTPUT="${GITEA_OUTPUT:-$GITHUB_OUTPUT}"
+          echo "version=${REF#refs/tags/v}" >> "$OUTPUT"
 
       - name: Setup system and python environment
         uses: ./.gitea/workflows/_env_setup
@@ -25,16 +28,7 @@ jobs:
         run: just test-multi-py
 
       - name: Build package (publish build)
-        env:
-          HATCH_VERSION_OVERRIDE: ${{ steps.version.outputs.version }}
-          CIBW_ENVIRONMENT: "HATCH_VERSION_OVERRIDE=${HATCH_VERSION_OVERRIDE}"
-          CIBW_ENVIRONMENT_PASS_LINUX: "HATCH_VERSION_OVERRIDE"
-          CIBW_BUILD: "cp310-* cp311-* cp312-* cp313-* cp314-*"
-          CIBW_SKIP: "pp* *musllinux*"
-          CIBW_ARCHS_LINUX: "x86_64"
-          CIBW_MANYLINUX_X86_64: "manylinux_2_28"
-          CIBW_BUILD_VERBOSITY: "1"
-        run: ./scripts/release/build_publish.sh
+        run: ./scripts/release/build.sh
 
       - name: Verify dist artifacts
         run: |

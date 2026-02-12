@@ -17,10 +17,6 @@ template-prune:
 build:
     uv build
 
-# Build wheels (cibuildwheel) for release
-build-release:
-    ./scripts/release/build_publish.sh
-
 # Publish artifacts with uv (requires UV_PUBLISH_* env vars)
 publish:
     ./scripts/release/publish.sh
