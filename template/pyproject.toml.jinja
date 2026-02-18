@@ -10,7 +10,7 @@ name = "{{ project_name }}"
 dynamic = ["version"]
 description = "{{ description }}"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 license = { text = "{{ license }}" }
 authors = [
     { name = "{{ author_name }}", email = "{{ author_email }}" }
@@ -58,6 +58,7 @@ docs = [
     "mkdocs>=1.5.0",
     "mkdocs-material>=9.0.0",
     "mkdocstrings[python]>=0.24.0",
+    "pymdown-extensions>=10.0",
 ]
 {% endif %}
 {% if include_examples %}
@@ -94,7 +95,7 @@ url = "http://gitea.lyapunov.local/api/packages/Swarm-Systems-Lab/pypi/simple/"
 [tool.ruff]
 line-length = 100
 exclude = ["output"]
-target-version = "py310" # Checks python 3.10 works
+target-version = "py312" # Checks python 3.12 works
 
 [tool.ruff.lint]
 select = [
@@ -168,8 +169,6 @@ env_list = [
     "security",
     "tests",
     "tests-fast",
-    "py310",
-    "py311",
     "py312",
     "py313",
     "py314",
@@ -236,20 +235,6 @@ description = "Build sdist and wheel artifacts"
 extras = ["release"]
 commands = [
     ["python", "-m", "build", "--sdist", "--wheel", "--outdir", "dist"],
-]
-
-[tool.tox.env.py310]
-base_python = ["python3.10"]
-extras = ["tests"]
-commands = [
-    ["pytest", "tests"],
-]
-
-[tool.tox.env.py311]
-base_python = ["python3.11"]
-extras = ["tests"]
-commands = [
-    ["pytest", "tests"],
 ]
 
 [tool.tox.env.py312]

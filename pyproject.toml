@@ -14,7 +14,7 @@ name = "ssl_py_template"
 dynamic = ["version"]
 description = "SSL python template"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 dependencies = [
     "copier>=9.0.0",
     "ruff>=0.9.0",
@@ -24,7 +24,6 @@ dependencies = [
     "pytest>=7.0",
     "pytest-cov>=4.0",
     "pytest-xdist>=3.5",  # Parallel test execution
-    "tomli>=1.2.0; python_version < '3.11'",
     "tox>=4.0",
     "tox-uv>=1.0",
     "mkdocs>=1.5.0",
@@ -48,7 +47,7 @@ include = ["tests/**/*"]
 
 [tool.ruff]
 line-length = 100
-target-version = "py310"
+target-version = "py312"
 
 [tool.ruff.lint]
 select = [
@@ -103,7 +102,7 @@ markers = [
 [tool.tox]
 # Use uv for fast, reproducible environments
 requires = ["tox-uv>=1.0"]
-env_list = ["lint", "tests", "tests-fast", "py310", "py311", "py312", "py313", "py314"]
+env_list = ["lint", "tests", "tests-fast", "py312", "py313", "py314"]
 
 [tool.tox.env_run_base]
 # Pass environment variables to test environments
@@ -124,18 +123,6 @@ commands = [
 [tool.tox.env.tests-fast]
 commands = [
     ["pytest", "tests", "-n", "auto", "-m", "not slow"],
-]
-
-[tool.tox.env.py310]
-base_python = ["python3.10"]
-commands = [
-    ["pytest", "tests"],
-]
-
-[tool.tox.env.py311]
-base_python = ["python3.11"]
-commands = [
-    ["pytest", "tests"],
 ]
 
 [tool.tox.env.py312]
