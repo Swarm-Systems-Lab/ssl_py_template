@@ -27,7 +27,8 @@ publish-ci:
 
 # Clean build artifacts
 clean:
-    rm -rf build dist src/lieplusplus.egg-info .pytest_cache .ruff_cache __pycache__ .venv site cov.xml .coverage .tox
+    rm -rf build dist .pytest_cache .ruff_cache .venv site cov.xml .coverage .tox
+    find . -type d -name "__pycache__" -exec rm -rf {} +
 
 # Run the basic usage example
 example:
