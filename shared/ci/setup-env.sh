@@ -2,16 +2,18 @@
 set -euo pipefail
 
 # Shared environment bootstrap using uv for venv management.
-ROOT_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
-cd "$ROOT_DIR"
 
-EXTRA_LIST=("dev" "lint" "tests" "type-checking" "pre-commit")
+# Default: use empty extras (uv will use defaults from pyproject.toml)
+EXTRA_LIST=()
 ALL_EXTRAS=0
 FROZEN=1
 EXTRA_PACKAGES=()
 
 usage() {
 	echo "Usage: $0 [--extras <comma-separated>] [--all-extras] [--no-frozen] [--with <pkg> ...]" >&2
+	echo "" >&2
+	echo "If --extras is not specified, uv will use the default extras from pyproject.toml" >&2
+	echo "This script should be called from the project root, and will create/activate a .venv directory there." >&2
 	exit 1
 }
 

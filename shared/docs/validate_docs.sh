@@ -3,15 +3,12 @@
 
 set -euo pipefail
 IFS=$'\n\t'
-
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+# PROJECT_ROOT: where the script is called from (project root)
+PROJECT_ROOT="$(pwd)"
 SITE_DIR="${SITE_DIR:-$PROJECT_ROOT/site}"
 MKDOCS_CONFIG="${MKDOCS_CONFIG:-$PROJECT_ROOT/mkdocs.yml}"
 
 echo "Validating documentation build output..."
-
-cd "$PROJECT_ROOT"
 
 if [[ ! -f "$MKDOCS_CONFIG" ]]; then
   echo "Error: mkdocs config not found at $MKDOCS_CONFIG" >&2

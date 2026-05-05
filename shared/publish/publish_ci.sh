@@ -2,11 +2,13 @@
 set -euo pipefail
 
 # CI publish script — use twine with credentials from environment
-ROOT_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
-cd "$ROOT_DIR"
+# SCRIPT_DIR: where this script is located (for finding other shared scripts)
+# ROOT_DIR: where the script is called from (project root)
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+ROOT_DIR="$(pwd)"
 
-if [ ! -d .venv ]; then
-	./scripts/ci/setup-env.sh --extras dev,release
+if [ ! -d "$ROOT_DIR/.venv" ]; then
+	"$SCRIPT_DIR/../ci/setup-env.sh" --extras dev,release
 fi
 
 . .venv/bin/activate

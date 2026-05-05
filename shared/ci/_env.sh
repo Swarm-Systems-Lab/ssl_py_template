@@ -2,8 +2,6 @@
 set -euo pipefail
 
 # Shared helpers to activate the project virtual environment.
-ROOT_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
-cd "$ROOT_DIR"
 
 activate_venv() {
 	if [ ! -d .venv ]; then
