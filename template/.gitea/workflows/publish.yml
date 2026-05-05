@@ -23,7 +23,9 @@ jobs:
 
       - name: Setup system and python environment
         uses: ./.gitea/workflows/_env_setup
-
+        with:
+          platform_clone_token: ${{ secrets.PLATFORM_CLONE_TOKEN }}
+          
       - name: Unit tests (gate)
         run: just test-multi-py
 
