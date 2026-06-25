@@ -1,9 +1,9 @@
 site_name: "SSL pure python copier template"
-site_description: "⚠️ Warning: This project is a work in progress and uses Generative AI for both documentation and code generation. SSL pure python copier template"
+site_description: "⚠️ Warning: This project is a work in progress."
 site_author: "SSL pure python copier template"
-copyright: Copyright &copy; 2024 jose
+copyright: Copyright &copy; 2026 Jose Hinojosa Hidalgo & Jesus Bautista Villar
 
-repo_url: "https://gitea.lyapunov.local"
+repo_url: "https://github.com/Swarm-Systems-Lab/ssl_py_template"
 
 theme:
   name: material

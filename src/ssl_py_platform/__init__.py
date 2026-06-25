@@ -1,1 +1,0 @@
-"""SSL Python Platform - Shared CI/CD scripts and utilities for Python projects."""

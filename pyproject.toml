@@ -10,60 +10,26 @@ requires = [
 build-backend = "hatchling.build"
 
 [project]
-name = "ssl_py_platform"
+name = "ssl_py_template"
 dynamic = ["version"]
-description = "Shared platform for Python projects: templates, CI/CD, standards, and documentation"
+description = "SSL python template"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "copier>=9.0.0",  # Required for template generation
-]
-
-[project.optional-dependencies]
-# Developer default: everything needed to work on the platform itself
-dev = [
     "tox>=4.18",
     "tox-uv>=1.9",
     "ruff>=0.9.0",
     "semgrep>=1.54.0",
     "pytest>=7.0",
     "pytest-cov>=4.0",
-    "pytest-xdist>=3.5",
+    "pytest-xdist>=3.5",  # Parallel test execution
     "pre-commit>=3.0",
     "ty>=0.0.14",
-    "build>=1.2.2",
-    "twine>=5.1.1",
-    "hatchling",
-    "hatch-vcs",
-]
-# Targeted extras so tox envs stay reproducible
-lint = [
-    "ruff>=0.9.0",
-    "semgrep>=1.54.0",
-]
-tests = [
-    "pytest>=7.0",
-    "pytest-cov>=4.0",
-    "pytest-xdist>=3.5",
-]
-pre-commit = [
-    "pre-commit>=3.0",
-]
-type-checking = [
-    "ty>=0.0.14",
-]
-release = [
-    "build>=1.2.2",
-    "twine>=5.1.1",
-]
-docs = [
     "mkdocs>=1.5.0",
     "mkdocs-material>=9.0.0",
     "mkdocstrings[python]>=0.24.0",
 ]
-
-[project.scripts]
-ssl_py_platform = "ssl_py_platform.cli:main"
 
 # --- Hatch Configuration ---
 [tool.hatch.metadata]
@@ -76,11 +42,9 @@ source = "vcs"
 local_scheme = "no-local-version"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/ssl_py_platform"]
-
-[tool.hatch.build.targets.sdist]
-include = ["src", "shared", "README.md", "LICENSE"]
-exclude = ["tests"]
+# Test-only project - include test files for editable install
+packages = []
+include = ["tests/**/*"]
 
 [tool.ruff]
 line-length = 100
@@ -159,14 +123,12 @@ commands = [
 
 [tool.tox.env.tests]
 description = "Run test suite"
-extras = ["tests"]
 commands = [
     ["pytest", "tests"],
 ]
 
 [tool.tox.env.tests-fast]
 description = "Run test suite in parallel (skip slow tests)"
-extras = ["tests"]
 commands = [
     ["pytest", "tests", "-n", "auto", "-m", "not slow"],
 ]
@@ -174,7 +136,6 @@ commands = [
 [tool.tox.env.py312]
 description = "Test with Python 3.12"
 base_python = ["python3.12"]
-extras = ["tests"]
 commands = [
     ["pytest", "tests"],
 ]
@@ -182,7 +143,6 @@ commands = [
 [tool.tox.env.py313]
 description = "Test with Python 3.13"
 base_python = ["python3.13"]
-extras = ["tests"]
 commands = [
     ["pytest", "tests"],
 ]
@@ -190,7 +150,6 @@ commands = [
 [tool.tox.env.py314]
 description = "Test with Python 3.14"
 base_python = ["python3.14"]
-extras = ["tests"]
 commands = [
     ["pytest", "tests"],
 ]
