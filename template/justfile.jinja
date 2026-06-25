@@ -129,8 +129,8 @@ clean:
 # ============================================================================
 
 # Full CI simulation (do this before pushing!)
-check-all: lint security typecheck test
-    @echo "✅ All checks passed!"
+check-all: lint security typecheck pre-commit test
+    @echo " - All checks passed!"
 
 # Show help information
 help:
