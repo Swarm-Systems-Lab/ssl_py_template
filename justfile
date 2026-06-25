@@ -4,8 +4,18 @@
 
 # Setup the development environment (dev deps only by default)
 setup:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if ! command -v ssl-pydev >/dev/null 2>&1; then
+        uv tool install ssl_pydev
+    fi
+    if ! command -v ssl-pydev >/dev/null 2>&1; then
+        echo "error: ssl-pydev was installed but is not on PATH." >&2
+        echo "check https://github.com/Swarm-Systems-Lab/ssl_pydev#install" >&2
+        exit 1
+    fi
     uv lock
-    bash shared/ci/setup-env.sh --extras dev,lint,tests,type-checking,pre-commit
+    ssl-pydev setup-env
 
 # Sync all dependency groups
 sync:
@@ -26,7 +36,7 @@ lint:
 
 # Run type checking
 typecheck:
-    uv run ty check src/ssl_pydev
+    uv run ty check tests
 
 # Run pre-commit hooks on all files
 pre-commit:
@@ -66,11 +76,11 @@ list:
 
 # Publish artifacts with uv (requires UV_PUBLISH_* env vars)
 publish:
-    bash shared/publish/publish.sh
+    ssl-pydev publish
 
 # Publish artifacts with twine (CI-friendly; requires TWINE_* env vars)
 publish-ci:
-    bash shared/publish/publish_ci.sh
+    ssl-pydev publish-ci
 
 # ============================================================================
 # Project Generation & CI Testing
@@ -82,16 +92,16 @@ generate OUTPUT="./.test_projects/just_project":
     git -C {{OUTPUT}} init
     git -C {{OUTPUT}} add .
     git -C {{OUTPUT}} commit -m "Initial commit"
-    @echo "✅ Test project generated at: {{OUTPUT}}"
+    @echo "- Test project generated at: {{OUTPUT}}"
     @echo ""
     @echo "To test it:"
     @echo "  cd {{OUTPUT}}"
     @echo "  just setup"
     @echo "  just test"
 
-# Test CI workflows locally with act
+# Test GitHub Actions workflows locally with act
 act:
-    bash shared/ci/test_workflows.sh
+    ssl-pydev act
 
 # ============================================================================
 # Utilities
@@ -99,13 +109,13 @@ act:
 
 # Clean all build and test artifacts
 clean:
-    rm -rf build dist .pytest_cache .ruff_cache .venv site cov.xml .coverage .tox .mypy_cacho .test_projects
+    rm -rf build dist .pytest_cache .ruff_cache .venv site cov.xml .coverage .tox .mypy_cache .test_projects
     rm -rf tests/.pytest_cache
     find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
 
 # Show help information
 help:
-    @echo "SSL Python Template Development Commands"
+    @echo "Template Development Commands"
     @echo "========================================"
     @echo ""
     @echo "Setup & Environment:"
