@@ -1,3 +1,7 @@
+{%- if project_kind == "simulator" -%}
+"""{{ description }}"""
+{% else -%}
 def hello():
     """Return a greeting message."""
-    return f"Hello from {{ package_name }}"
+    return "Hello from {{ package_name }}"
+{% endif -%}

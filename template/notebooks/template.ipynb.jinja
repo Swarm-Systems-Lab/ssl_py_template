@@ -1,0 +1,141 @@
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "# Simulation Tutorial\n",
+    "This notebook demonstrates how to set up simulations using user-defined controllers, robot models, and visualization tools."
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## Setup and Imports"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# Autoreload this project's own package, so edits to src/ show up\n",
+    "# without restarting the kernel\n",
+    "%load_ext autoreload\n",
+    "%autoreload 2\n",
+    "\n",
+    "# Import standard libraries\n",
+    "import os\n",
+    "\n",
+    "# Third-Party Libraries\n",
+    "import numpy as np\n",
+    "import matplotlib.pyplot as plt\n",
+    "\n",
+    "# Import the Swarm Systems Lab Simulator\n",
+    "from ssl_simulator import SimulationEngine, load_sim\n",
+    "from ssl_simulator.visualization import set_paper_parameters\n",
+    "set_paper_parameters(fontsize=12)\n",
+    "\n",
+    "# -------------------------------------------------------------------------------------\n",
+    "# Import user-defined modules (this project's own editable-installed package)\n",
+    "from {{ package_name }}.controllers import ExampleController, ExampleControllerHL\n",
+    "from {{ package_name }}.robot_models import ExampleRobot\n",
+    "from {{ package_name }}.visualization import ExamplePlot\n",
+    "\n",
+    "# -------------------------------------------------------------------------------------\n",
+    "# Output folder for simulation logs\n",
+    "OUTPUT_DIR = os.path.join(\"..\", \"output\")\n",
+    "os.makedirs(OUTPUT_DIR, exist_ok=True)\n",
+    "SIMDATA_FILE = os.path.join(OUTPUT_DIR, \"simulation_data.csv\")"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## Define Initial State and Controllers"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# Example initial state\n",
+    "N = 5\n",
+    "x0 = [np.random.random((N,2))*4] \n",
+    "\n",
+    "# Construct simulator\n",
+    "dt = 0.01\n",
+    "simulator = SimulationEngine(time_step=dt, log_filename=SIMDATA_FILE)\n",
+    "\n",
+    "# Add robot model and controller\n",
+    "simulator.set_robot_model(ExampleRobot, x0)\n",
+    "simulator.add_controller(\"ctrl\", ExampleController, 2)\n",
+    "simulator.add_controller(\"ctrl_hl\", ExampleControllerHL, \"ctrl\", np.pi/2)\n",
+    "\n",
+    "# Connect controller outputs to robot inputs\n",
+    "simulator.connect_controller_to_robot(\"ctrl\", {\"u\":\"u\"})"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## Run Simulation"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "tf = 10.0\n",
+    "simulator.run(tf)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "## Load and Plot Simulation Data"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "simulation_data, settings = load_sim(SIMDATA_FILE)\n",
+    "plotter = ExamplePlot(simulation_data)\n",
+    "plotter.plot()"
+   ]
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": ".venv",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "codemirror_mode": {
+    "name": "ipython",
+    "version": 3
+   },
+   "file_extension": ".py",
+   "mimetype": "text/x-python",
+   "name": "python",
+   "nbconvert_exporter": "python",
+   "pygments_lexer": "ipython3",
+   "version": "3.10.12"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 2
+}

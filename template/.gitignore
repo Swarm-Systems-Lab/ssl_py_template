@@ -75,7 +75,8 @@ external/
 
 ## Others
 /tmp
-/output
+/output/*
+!/output/.gitkeep
 
 _version.py
 
@@ -84,3 +85,6 @@ site
 
 # Security scan results
 semgrep-results.json
+
+# Jupyter Notebook
+.ipynb_checkpoints

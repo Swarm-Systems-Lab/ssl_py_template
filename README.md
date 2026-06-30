@@ -1,12 +1,17 @@
 # SSL Python Template
 
-A [Copier](https://copier.readthedocs.io/) template for creating publishable
-Python libraries following Swarm Systems Lab development standards (`uv`,
-`just`, `ruff`, `pytest`, CI via [`ssl_ci`](https://github.com/Swarm-Systems-Lab/ssl_ci)).
+A [Copier](https://copier.readthedocs.io/) template for Swarm Systems Lab
+Python projects (`uv`, `just`, `ruff`, `pytest`, CI via
+[`ssl_ci`](https://github.com/Swarm-Systems-Lab/ssl_ci)), all of it
+configurable via copier questions (tests/lint/pre-commit/security/CI/docs
+can each be toggled off).
 
-For research/experiment projects that *consume* a library like `ssl_simulator`
-rather than publish one, see
-[`ssl_simulator_template`](https://github.com/Swarm-Systems-Lab/ssl_simulator_template) instead.
+The `project_kind` question selects the project's shape:
+- **`package`** (default) - a publishable Python library: docs, Docker,
+  PyPI publish workflow available.
+- **`simulator`** - a notebook-driven `ssl_simulator` research project
+  (notebooks/, output/, controllers/robot_models/visualization scaffolding),
+  never published. Use `ssl-pydev new-sim` for a shortcut that sets this for you.
 
 ## Getting Started
 
@@ -28,6 +33,10 @@ cd my-new-project
 just setup
 just test
 ```
+
+Or, for an `ssl_simulator` research project: `uv tool install ssl_pydev` then
+`ssl-pydev new-sim my-new-project` (equivalent to `copier copy ... --data
+project_kind=simulator`).
 
 Run `just help` in the generated project to see all available commands.
 

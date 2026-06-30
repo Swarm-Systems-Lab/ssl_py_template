@@ -50,12 +50,15 @@ just clean           # Clean build and test artifacts
 
 ## Metatests
 
-`just test` runs `tests/test_template.py`, which generates a project with
-`copier copy --defaults` and checks:
+`just test` runs `tests/test_template.py`, which generates projects with
+`copier copy --defaults` (and per-test `--data` overrides) and checks:
 
 - The expected files exist in the generated output
 - The generated project has a usable git repository
 - `just setup` + `just test` succeed inside the generated project
+- Each `include_*` toggle correctly adds/omits the files it owns
+- `project_kind=simulator` adds notebook/research scaffolding, omits
+  package-only files, and the result lints/tests clean
 
 Test projects are created under `.test_projects/` (gitignored), and removed
 after each run.
@@ -70,6 +73,17 @@ users get, the root is this repo's own tooling.
 so contributors only need to know one toolchain. `tox` (via `tox-uv`) gives
 isolated, reproducible environments per check (lint/typecheck/tests) without
 hand-rolling venv management.
+
+**Why a `project_kind` question instead of a separate template repo?**
+Earlier iterations tried a two-repo, two-pass Copier composition
+(`ssl_simulator_template` applied on top of this one via a `_tasks` merge
+hook). It worked, but every consumer had to pass `--trust`/`--UNSAFE`
+permanently, the merge logic needed hand-rolled idempotency, and the two
+templates could drift out of sync with each other. `project_kind` reuses the
+same `include_*` toggle mechanism already in this file for one more
+dimension - no new Copier features, one answers file, one `copier update`.
+The tradeoff is a larger `pyproject.toml.jinja`/`justfile.jinja`, which is
+an acceptable, bounded cost compared to the composition machinery.
 
 ## Contributing
 

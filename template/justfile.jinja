@@ -17,7 +17,7 @@ setup:
         exit 1
     fi
     uv lock
-    ssl-pydev setup-env --extras dev,lint,tests,type-checking,pre-commit
+    ssl-pydev setup-env --extras dev{% if include_lint %},lint{% endif %}{% if include_tests %},tests{% endif %}{% if include_typecheck %},type-checking{% endif %}{% if include_pre_commit %},pre-commit{% endif +%}
 
 # Sync all dependency groups
 sync:
@@ -27,27 +27,53 @@ sync:
 build:
     uv build
 
+{% if project_kind == "simulator" %}
+# ============================================================================
+# Notebooks
+# ============================================================================
+
+# Start Jupyter Lab on the notebooks/ directory
+notebook:
+    uv run jupyter lab notebooks/
+
+# Clean notebook/output artifacts (on top of `just clean`)
+clean-notebooks:
+    rm -rf output/*
+    find . -type d -name ".ipynb_checkpoints" -exec rm -rf {} + 2>/dev/null || true
+
+{% endif %}
+{% if include_lint or include_typecheck or include_pre_commit or include_security %}
 # ============================================================================
 # Development & Code Quality
 # ============================================================================
 
+{% if include_lint %}
 # Run linting and formatting checks
 lint:
     uv run ruff format .
     uv run ruff check . --fix
 
+{% endif %}
+{% if include_typecheck %}
 # Run type checking
 typecheck:
     uv run ty check src/{{ package_name }}
 
+{% endif %}
+{% if include_pre_commit %}
 # Run pre-commit hooks on all files
 pre-commit:
     uv run pre-commit run --all-files --show-diff-on-failure
 
+{% endif %}
+{% if include_security %}
 # Run security scans with semgrep
 security:
     ssl-pydev security
 
+{% endif %}
+{% endif %}
+{% if include_tests %}
 # ============================================================================
 # Testing
 # ============================================================================
@@ -72,10 +98,14 @@ test-multi-py:
 list:
     uv run tox list
 
+{% endif %}
+{% if include_ci %}
 # Test GitHub Actions workflows locally with act
 act:
     ssl-pydev act
 
+{% endif %}
+{% if project_kind != "simulator" %}
 # ============================================================================
 # Publishing
 # ============================================================================
@@ -88,11 +118,12 @@ publish:
 publish-ci:
     ssl-pydev publish-ci
 
+{% endif %}
+{% if include_docs %}
 # ============================================================================
 # Documentation
 # ============================================================================
 
-{% if include_docs %}
 # Start the documentation server (serves while watching for changes)
 docs:
     uv run --with '.[docs]' mkdocs serve --livereload
@@ -108,15 +139,11 @@ validate-docs:
 # Clean documentation build artifacts
 clean-docs:
     rm -rf site
+
 {% endif %}
-
 # ============================================================================
-# Examples & Utilities
+# Utilities
 # ============================================================================
-
-# Run the basic usage example
-example:
-    uv run python examples/basic_usage.py
 
 # Clean all build and test artifacts
 clean:
@@ -128,8 +155,14 @@ clean:
 # Composite Commands
 # ============================================================================
 
+{% set check_all_deps = [] %}
+{% if include_lint %}{% set _ = check_all_deps.append('lint') %}{% endif %}
+{% if include_security %}{% set _ = check_all_deps.append('security') %}{% endif %}
+{% if include_typecheck %}{% set _ = check_all_deps.append('typecheck') %}{% endif %}
+{% if include_pre_commit %}{% set _ = check_all_deps.append('pre-commit') %}{% endif %}
+{% if include_tests %}{% set _ = check_all_deps.append('test') %}{% endif %}
 # Full CI simulation (do this before pushing!)
-check-all: lint security typecheck pre-commit test
+check-all: {{ check_all_deps | join(' ') }}
     @echo " - All checks passed!"
 
 # Show help information
@@ -142,24 +175,47 @@ help:
     @echo "  just sync         - Sync all dependency groups"
     @echo "  just build        - Build package in development mode"
     @echo ""
-    @echo "Development & Code Quality:"
-    @echo "  just lint         - Run ruff formatting and linting"
-    @echo "  just typecheck    - Run type checking with ty"
-    @echo "  just pre-commit   - Run pre-commit hooks on all files"
-    @echo "  just security     - Run security scans with semgrep"
+{% if project_kind == "simulator" %}
+    @echo "Notebooks:"
+    @echo "  just notebook     - Start Jupyter Lab on the notebooks/ directory"
+    @echo "  just clean-notebooks - Clean notebook/output artifacts"
     @echo ""
+{% endif %}
+{% if include_lint or include_typecheck or include_pre_commit or include_security %}
+    @echo "Development & Code Quality:"
+{% if include_lint %}
+    @echo "  just lint         - Run ruff formatting and linting"
+{% endif %}
+{% if include_typecheck %}
+    @echo "  just typecheck    - Run type checking with ty"
+{% endif %}
+{% if include_pre_commit %}
+    @echo "  just pre-commit   - Run pre-commit hooks on all files"
+{% endif %}
+{% if include_security %}
+    @echo "  just security     - Run security scans with semgrep"
+{% endif %}
+    @echo ""
+{% endif %}
+{% if include_tests %}
     @echo "Testing:"
     @echo "  just test         - Run all tests with tox (recommended)"
     @echo "  just test-fast    - Run tests in parallel, skip slow tests"
     @echo "  just test-one TEST - Run specific test by name"
     @echo "  just test-multi-py - Run tests across Python 3.12-3.14"
     @echo "  just list         - List all tox environments"
+    @echo ""
+{% endif %}
+{% if include_ci %}
     @echo "  just act          - Test GitHub Actions workflows locally with act"
     @echo ""
+{% endif %}
+{% if project_kind != "simulator" %}
     @echo "Publishing:"
     @echo "  just publish      - Publish with uv"
     @echo "  just publish-ci   - Publish with twine (CI-friendly)"
     @echo ""
+{% endif %}
 {% if include_docs %}
     @echo "Documentation:"
     @echo "  just docs         - Start documentation server"
@@ -168,8 +224,7 @@ help:
     @echo "  just clean-docs   - Clean documentation artifacts"
     @echo ""
 {% endif %}
-    @echo "Examples & Utilities:"
-    @echo "  just example      - Run the basic usage example"
+    @echo "Utilities:"
     @echo "  just clean        - Clean build and test artifacts"
     @echo "  just check-all    - Run full CI simulation"
     @echo "  just help         - Show this help message"

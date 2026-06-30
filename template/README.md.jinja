@@ -2,8 +2,28 @@
 
 {{ description }}
 
-⚠️ **Warning:** This project is a work in progress and uses Generative AI for both documentation and code generation.
+{% if project_kind == "simulator" %}
+## Installation
 
+`pyproject.toml` pins `ssl_simulator` to a tested-compatible version range - don't
+loosen it without re-checking compatibility. `ssl_simulator` already brings in
+stable versions of its own core dependencies (`numpy`, `matplotlib`, `pandas`,
+`scipy`, `tqdm`).
+
+Some additional dependencies, such as LaTeX fonts and FFmpeg, may be required.
+We recommend following the installation instructions in the `ssl_simulator`
+[README](https://github.com/Swarm-Systems-Lab/ssl_simulator/blob/master/README.md).
+
+## Usage
+
+```bash
+just notebook
+# or: uv run jupyter lab notebooks/
+```
+
+Open `notebooks/template.ipynb` for an overview of the project's structure
+(controllers, robot models, visualization) and to see the code in action.
+{% else %}
 ## Installation
 
 ```bash
@@ -19,6 +39,7 @@ import {{ package_name }}
 result = {{ package_name }}.hello()
 print(result)
 ```
+{% endif %}
 
 ## Development
 
@@ -33,9 +54,10 @@ cd {{ project_name }}
 
 # One-command setup (installs uv, creates .venv, installs dependencies)
 just setup
-
+{% if include_tests %}
 # Verify everything works
 just test
+{% endif %}
 ```
 
 ### Common Commands
@@ -45,18 +67,32 @@ All project tasks are managed via `just`. Run `just --list` to see all available
 **Essential commands:**
 ```bash
 just setup          # Initial environment setup
+{% if project_kind == "simulator" %}
+just notebook       # Start Jupyter Lab on the notebooks/ directory
+{% endif %}
+{% if include_tests %}
 just test           # Run full test suite (what CI runs)
 just test-fast      # Quick parallel tests (skip slow tests)
+{% endif %}
+{% if include_lint %}
 just lint           # Check code style
+{% endif %}
+{% if include_typecheck %}
 just typecheck      # Check types
+{% endif %}
+{% if include_security %}
 just security       # Run security scans
+{% endif %}
 just check-all      # Full CI simulation (run before pushing!)
+{% if project_kind != "simulator" %}
 just build          # Build package
+{% endif %}
 {% if include_docs %}
 just docs           # Start documentation server
 {% endif %}
 ```
 
+{% if include_tests %}
 **Testing workflows:**
 ```bash
 just test-one test_name      # Run specific test
@@ -65,26 +101,38 @@ uv run pytest -vv            # Verbose output
 uv run pytest --pdb          # Debug on failure
 ```
 
+{% endif %}
 ### Development Tools
 
 - **Package Manager**: [`uv`](https://github.com/astral-sh/uv) - Fast Rust-based Python package manager
 - **Task Runner**: [`just`](https://github.com/casey/just) - Command runner for project tasks
+{% if include_lint %}
 - **Linting**: [`ruff`](https://github.com/astral-sh/ruff) - Fast linter and formatter
+{% endif %}
+{% if include_typecheck %}
 - **Type Checking**: `ty` (mypy wrapper) - Static type analysis
+{% endif %}
+{% if include_tests %}
 - **Testing**: `pytest` with coverage and parallel execution
+{% endif %}
+{% if include_security %}
 - **Security**: `semgrep` - Security vulnerability scanning
+{% endif %}
 
 ### Project Structure
 
 ```
 {{ project_name }}/
 ├── src/{{ package_name }}/     # Source code (importable package)
+{% if project_kind == "simulator" %}
+├── notebooks/                  # Jupyter notebooks
+├── output/                     # Simulation output (gitignored, except .gitkeep)
+{% endif %}
+{% if include_tests %}
 ├── tests/                      # Test files (mirrors src structure)
+{% endif %}
 {% if include_docs %}
 ├── docs/                       # Documentation (MkDocs)
-{% endif %}
-{% if include_examples %}
-├── examples/                   # Usage examples
 {% endif %}
 ├── pyproject.toml              # Project metadata and dependencies
 ├── justfile                    # Task definitions
@@ -105,28 +153,15 @@ Full documentation is available in the `docs/` directory.
 just docs        # Start server at http://localhost:8000 with live reload
 just docs-build  # Build static documentation
 ```
+
 {% endif %}
-
-{% if include_examples %}
-## Examples
-
-See the [examples/](examples/) directory for usage examples.
-
-**Run the basic example:**
-```bash
-just example
-# Or directly:
-uv run python examples/basic_usage.py
-```
-{% endif %}
-
 ## Contributing
 
 Contributions are welcome! Please see [CONTRIBUTING.md](docs/contributing.md) for guidelines.
 
 **Before submitting a PR:**
 ```bash
-just check-all  # Runs lint, security, test, typecheck, pre-commit
+just check-all  # Runs the enabled checks (lint, security, test, typecheck, pre-commit)
 ```
 
 ## License

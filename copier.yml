@@ -31,10 +31,22 @@ author_email:
         Please enter a valid email address.
         {% endif %}
 
+project_kind:
+    type: str
+    help: >-
+        What kind of project is this? 'package' = publishable Python package
+        (full dev tooling, docs, CI, PyPI publish). 'simulator' = ssl_simulator
+        research project (notebooks, controllers/robot_models/visualization
+        scaffolding, never published).
+    default: package
+    choices:
+        - package
+        - simulator
+
 description:
     type: str
     help: "Short description of the project"
-    default: "A Python package"
+    default: "{% if project_kind == 'simulator' %}A simulation project built on ssl_simulator{% else %}A Python package{% endif %}"
 
 license:
     type: str
@@ -53,17 +65,68 @@ repo_url:
 
 use_docker:
     type: bool
-    default: true
+    default: "{% if project_kind == 'simulator' %}false{% else %}true{% endif %}"
     help: "Do you want to include Docker configuration?"
 
 include_docs:
     type: bool
-    default: true
+    default: "{% if project_kind == 'simulator' %}false{% else %}true{% endif %}"
     help: "Include MkDocs documentation?"
 
-include_examples:
+include_tests:
     type: bool
     default: true
-    help: "Include examples directory?"
+    help: "Include a tests/ suite (pytest)?"
+
+include_lint:
+    type: bool
+    default: true
+    help: "Include linting/formatting (ruff)?"
+
+include_typecheck:
+    type: bool
+    default: true
+    help: "Include type checking (ty)?"
+
+include_pre_commit:
+    type: bool
+    default: true
+    help: "Include pre-commit hooks?"
+
+include_security:
+    type: bool
+    default: true
+    help: "Include security scanning (semgrep)?"
+
+include_ci:
+    type: bool
+    default: true
+    help: "Include the GitHub Actions CI workflow?"
 
 _subdirectory: "template"
+
+# trim_blocks/lstrip_blocks remove the blank lines that {% if %}/{% endif %}
+# tags would otherwise leave behind in every rendered file (without this,
+# each tag's own line break survives even when the tag itself renders to
+# nothing). Intentional blank lines *inside* a block (e.g. spacing between
+# justfile recipes) are unaffected - only the tag lines' own newlines go.
+_envops:
+    trim_blocks: true
+    lstrip_blocks: true
+
+_exclude:
+    - "{% if not use_docker %}.devcontainer{% endif %}"
+    - "{% if not include_docs %}docs{% endif %}"
+    - "{% if not include_docs %}mkdocs.yml{% endif %}"
+    - "{% if not include_docs %}.github/workflows/docs.yml{% endif %}"
+    - "{% if not include_pre_commit %}.pre-commit-config.yaml{% endif %}"
+    - "{% if not include_security %}.semgrep.yml{% endif %}"
+    - "{% if not include_ci %}.github/workflows/ci.yml{% endif %}"
+    - "{% if not include_tests %}tests{% endif %}"
+    # project_kind: simulator-only scaffolding vs. publishable-package-only files
+    - "{% if project_kind != 'simulator' %}notebooks{% endif %}"
+    - "{% if project_kind != 'simulator' %}output{% endif %}"
+    - "{% if project_kind != 'simulator' %}src/{{ package_name }}/controllers{% endif %}"
+    - "{% if project_kind != 'simulator' %}src/{{ package_name }}/robot_models{% endif %}"
+    - "{% if project_kind != 'simulator' %}src/{{ package_name }}/visualization{% endif %}"
+    - "{% if project_kind == 'simulator' %}.github/workflows/publish.yml{% endif %}"

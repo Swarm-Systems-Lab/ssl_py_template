@@ -3,7 +3,8 @@ rules: []
 exclude:
   - path: tests/
   - path: site/
-  - path: examples/
+  - path: output/
+  - path: notebooks/
 
 # Generic secret-detection rules now live in ssl_pydev's own bundled
 # baseline, applied automatically by `ssl-pydev security` / `just security`.

@@ -1,3 +1,15 @@
+{%- if project_kind == "simulator" -%}
+from {{ package_name }}.controllers import ExampleController
+from {{ package_name }}.robot_models import ExampleRobot
+from {{ package_name }}.visualization import ExamplePlot
+
+
+def test_package_importable():
+    """Smoke test that the controllers/robot_models/visualization scaffolding imports."""
+    assert ExampleController
+    assert ExampleRobot
+    assert ExamplePlot
+{% else -%}
 import {{ package_name }}
 
 
@@ -6,3 +18,4 @@ def test_hello():
     result = {{ package_name }}.hello()
     assert isinstance(result, str)
     assert "Hello from {{ package_name }}" in result
+{% endif -%}

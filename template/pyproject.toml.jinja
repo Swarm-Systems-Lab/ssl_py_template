@@ -15,7 +15,13 @@ license = { text = "{{ license }}" }
 authors = [
     { name = "{{ author_name }}", email = "{{ author_email }}" }
 ]
-dependencies = []
+dependencies = [
+{% if project_kind == "simulator" %}
+    # ssl_simulator's `examples` extra pulls in matplotlib/IPython/ipykernel
+    "ssl_simulator[examples]>=0.4",
+    "jupyterlab>=4.0",
+{% endif %}
+]
 
 # --- Optional dependencies for tooling ---
 [project.optional-dependencies]
@@ -23,30 +29,46 @@ dependencies = []
 dev = [
     "tox>=4.18",
     "tox-uv>=1.9",
+{% if include_lint %}
     "ruff>=0.9.0",
+{% endif %}
+{% if include_tests %}
     "pytest>=7.0",
     "pytest-cov>=4.0",
     "pytest-xdist>=3.5",
+{% endif %}
+{% if include_pre_commit %}
     "pre-commit>=3.0",
+{% endif %}
+{% if include_typecheck %}
     "ty>=0.0.14",
+{% endif %}
     "build>=1.2.2",
     "twine>=5.1.1",
 ]
 # Targeted extras so tox envs stay reproducible
+{% if include_lint %}
 lint = [
     "ruff>=0.9.0",
 ]
+{% endif %}
+{% if include_tests %}
 tests = [
     "pytest>=7.0",
     "pytest-cov>=4.0",
     "pytest-xdist>=3.5",
 ]
+{% endif %}
+{% if include_pre_commit %}
 pre-commit = [
     "pre-commit>=3.0",
 ]
+{% endif %}
+{% if include_typecheck %}
 type-checking = [
     "ty>=0.0.14",
 ]
+{% endif %}
 release = [
     "build>=1.2.2",
     "twine>=5.1.1",
@@ -57,14 +79,6 @@ docs = [
     "mkdocs-material>=9.0.0",
     "mkdocstrings[python]>=0.24.0",
     "pymdown-extensions>=10.0",
-]
-{% endif %}
-{% if include_examples %}
-examples = [
-    "matplotlib>=3.7",
-    "matplotlib-inline>=0.1.6,<0.3",
-    "IPython>=8.0",
-    "ipykernel",
 ]
 {% endif %}
 
@@ -83,12 +97,21 @@ packages = ["src/{{ package_name }}"]
 
 [tool.hatch.build.targets.sdist]
 include = ["src", "README.md", "LICENSE"]
-exclude = ["tests", "examples", "output"]
+exclude = ["tests", "output"]
 
 # --- Tool Configuration ---
+
+{% if include_lint %}
 [tool.ruff]
 line-length = 100
-exclude = ["output"]
+exclude = [
+    "output",
+{% if project_kind == "simulator" %}
+    # Notebooks use Jupyter idioms (e.g. %autoreload magics before imports)
+    # that don't satisfy module-level lint rules like E402.
+    "notebooks",
+{% endif %}
+]
 target-version = "py312" # Checks python 3.12 works
 
 [tool.ruff.lint]
@@ -114,10 +137,11 @@ ignore = [
     "F401",
 ]
 
+{% if include_tests %}
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S603"]
-"scripts/template_prune.py" = ["T201"]
 
+{% endif %}
 [tool.ruff.lint.pydocstyle]
 convention = "numpy"
 
@@ -125,6 +149,8 @@ convention = "numpy"
 quote-style = "double"
 indent-style = "space"
 
+{% endif %}
+{% if include_tests %}
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
@@ -143,7 +169,7 @@ markers = [
 
 [tool.coverage.run]
 source = ["src/{{ package_name }}"]
-omit = ["tests/*", "examples/*"]
+omit = ["tests/*"]
 
 [tool.coverage.report]
 exclude_lines = [
@@ -154,17 +180,24 @@ exclude_lines = [
     "if __name__ == .__main__.:",
 ]
 
+{% endif %}
 # Use uv for fast, reproducible environments
 [tool.tox]
 requires = ["tox-uv>=1.0"]
 env_list = [
+    {% if include_pre_commit %}
     "pre-commit",
+    {% endif %}
+    {% if include_lint %}
     "lint",
+    {% endif %}
+    {% if include_tests %}
     "tests",
     "tests-fast",
     "py312",
     "py313",
     "py314",
+    {% endif %}
     {% if include_docs %}
     "docs",
     {% endif %}
@@ -174,6 +207,7 @@ env_list = [
 # Pass environment variables to test environments
 passenv = ["*"]
 
+{% if include_pre_commit %}
 [tool.tox.env.pre-commit]
 description = "Run pre-commit hooks"
 extras = ["pre-commit"]
@@ -181,6 +215,8 @@ commands = [
     ["pre-commit", "run", "--all-files", "--show-diff-on-failure"],
 ]
 
+{% endif %}
+{% if include_lint %}
 [tool.tox.env.lint]
 description = "Run ruff linting and formatting"
 extras = ["lint"]
@@ -189,6 +225,8 @@ commands = [
     ["ruff", "format", "--check", "src", "tests"],
 ]
 
+{% endif %}
+{% if include_typecheck %}
 [tool.tox.env.type-checking]
 description = "Run ty type checks"
 extras = ["type-checking"]
@@ -196,6 +234,8 @@ commands = [
     ["ty", "check"],
 ]
 
+{% endif %}
+{% if include_tests %}
 [tool.tox.env.tests]
 extras = ["tests"]
 commands = [
@@ -215,6 +255,7 @@ commands = [
     ["pytest", "tests", "-n", "auto", "-m", "not slow"],
 ]
 
+{% endif %}
 [tool.tox.env.build]
 description = "Build sdist and wheel artifacts"
 extras = ["release"]
@@ -222,6 +263,7 @@ commands = [
     ["python", "-m", "build", "--sdist", "--wheel", "--outdir", "dist"],
 ]
 
+{% if include_tests %}
 [tool.tox.env.py312]
 base_python = ["python3.12"]
 extras = ["tests"]
@@ -243,6 +285,7 @@ commands = [
     ["pytest", "tests"],
 ]
 
+{% endif %}
 {% if include_docs %}
 [tool.tox.env.docs]
 description = "Build the MkDocs site"
