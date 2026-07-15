@@ -86,6 +86,9 @@ publish-ci:
 # Project Generation & CI Testing
 # ============================================================================
 
+copy OUTPUT="./.test_projects/just_copy":
+    uv run copier copy --vcs-ref=HEAD . {{OUTPUT}}
+
 # Generate a test project locally for manual inspection
 generate OUTPUT="./.test_projects/just_project":
     uv run copier copy --vcs-ref=HEAD --defaults . {{OUTPUT}}

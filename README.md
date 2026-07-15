@@ -12,6 +12,7 @@ The `project_kind` question selects the project's shape:
 - **`simulator`** - a notebook-driven `ssl_simulator` research project
   (notebooks/, output/, controllers/robot_models/visualization scaffolding),
   never published. Use `ssl-pydev new-sim` for a shortcut that sets this for you.
+- **`(TODO) C++ pybind package`** - like lieplusplus_py
 
 ## Getting Started
 
