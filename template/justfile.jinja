@@ -34,7 +34,7 @@ build:
 
 # Start Jupyter Lab on the notebooks/ directory
 notebook:
-    uv run jupyter lab notebooks/
+    uv run jupyter lab --ServerApp.default_url=/lab/tree/notebooks
 
 # Clean notebook/output artifacts (on top of `just clean`)
 clean-notebooks:
