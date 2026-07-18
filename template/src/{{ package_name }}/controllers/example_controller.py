@@ -1,43 +1,40 @@
-__all__ = ["ExampleController"]
+"""Low-level controller -- turns the reference command into the robot's velocity command."""
 
-import numpy as np
-from ssl_simulator import Controller
+__all__ = ["ExampleController", "example_layered_control"]
+
+from ssl_simulator import System
 
 
-class ExampleController(Controller):
-    def __init__(self, context, kw=1):
-        super().__init__(context)
+class ExampleController(System):
+    """Scale the reference ``cmd`` into the velocity command ``u``.
 
-        # Controller settings
-        self.kw = kw
+    The template for writing your own controller: declare the components you ``reads``/``writes``,
+    then mutate them **in place and vectorized** over all N agents inside :meth:`run`. Never loop
+    per agent.
+    """
 
-        # Controller variables
-        self.dummy_cmd = np.ones((1, 2))
-        self.ctrl_u = None
+    reads = ("cmd",)
+    writes = ("u",)
 
-        # ---------------------------
-        # Controller output variables
-        self.control_vars = {
-            "u": lambda: self.ctrl_u,
-        }
+    def __init__(self, kw=1.0):
+        self.kw = float(kw)
+        self.params = {"kw": self.kw}
 
-        # Controller variables to be tracked by logger
-        self.tracked_vars = {
-            "cmd": lambda: self.dummy_cmd,
-        }
+    def run(self, world, dt):
+        world["u"][:] = self.kw * world["cmd"]
 
-        self.tracked_settings = {
-            "kw": self.kw,
-        }
-        # ---------------------------
 
-        # Controller interface for other controller to interact with it
-        self.register_interface(self._example_interface)
+def example_layered_control(world, *, kw=1.0, omega=None):
+    """Register the layered-control components and return its systems.
 
-    def _example_interface(self, cmd):
-        self.dummy_cmd = cmd
+    A *builder* registers the components it owns and hands back the systems to add. Here that is
+    the ``cmd`` link between the two controllers.
 
-    def compute_control(self, time, dt):
-        # state = self.context.get_robot_state()
-        # state["p"]
-        self.ctrl_u = self.kw * self.dummy_cmd
+    Returns ``[high_level, low_level]`` -- but the order you add them does not matter, since the
+    scheduler derives it from the declared reads/writes.
+    """
+    from .example_controller_hl import ExampleControllerHL
+
+    world.add("cmd", dim=2)
+    high_level = ExampleControllerHL() if omega is None else ExampleControllerHL(omega=omega)
+    return [high_level, ExampleController(kw=kw)]

@@ -9,7 +9,7 @@ We have carefully selected tools that prioritize speed, reproducibility, and dev
 - **Dependency Management (`uv`)**: We use [uv](https://github.com/astral-sh/uv) as our primary package manager. It is written in Rust and is significantly faster than `pip` or `pip-tools`. It handles virtual environment creation and dependency resolution with a pinning strategy that ensures everyone on the team has the exact same environment.
 - **Task Runner (`just`)**: Instead of `make`, we use [just](https://github.com/casey/just). It provides a cleaner syntax, better error messages, and is specifically designed for project-specific tasks. See our commands with `just --list`.
 - **Build System (`hatch`)**: We use [Hatch](https://hatch.pypa.io/) as our build backend. It follows modern Python packaging standards (PEP 517/660) and integrates [hatch-vcs](https://github.com/ofek/hatch-vcs) to automatically derive version numbers from current Git tags.
-- **Automation (`Gitea Workflows`)**: CI/CD is managed via Gitea Workflows (fully compatible with GitHub Actions). These pipelines automatically run linting, tests, and security scans on every push, ensuring the main branch is always stable.
+- **Automation (`GitHub Actions`)**: CI/CD is managed via GitHub Actions, using the shared reusable workflows in `ssl_ci`. These pipelines automatically run linting, tests, and security scans on every push, ensuring the main branch is always stable.
 - **Development Environment (`DevContainer`)**: For a "zero-config" setup, we provide a `.devcontainer` configuration. If you use VS Code, opening the project in a container automatically installs all system dependencies (C++ compilers, Eigen3, etc.) and project tools.
 - **Documentation (`MkDocs` & `mkdocstrings`)**: Beautiful documentation is generated from Markdown using [MkDocs](https://www.mkdocs.org/) with the Material theme. Reference documentation is automatically pulled from your Python source code via `mkdocstrings`.
 - **Quality Assurance (`Ruff` & `Ty`)**:
@@ -19,7 +19,7 @@ We have carefully selected tools that prioritize speed, reproducibility, and dev
     - [Semgrep](https://semgrep.dev/) scans for common security vulnerabilities and anti-patterns.
 - **Local Enforcement (`pre-commit`)**: We use Git hooks via [pre-commit](https://pre-commit.com/) to run a subset of checks (formatting, linting) before you even commit your code, preventing small errors from reaching the CI.
 
-## Quick Golden Path (clone → dev install → test → docs)
+## Quick Golden Path (clone -> dev install -> test -> docs)
 
 Follow these copy-paste commands for a minimal developer setup (Linux):
 
@@ -165,7 +165,7 @@ just setup
 - Includes Python version-specific envs
 
 **`just act`** - Test CI workflows locally
-- Uses `act` to run GitHub Actions/Gitea Workflows locally
+- Uses `act` to run GitHub Actions workflows locally
 - Catches CI issues before pushing
 - Requires Docker
 

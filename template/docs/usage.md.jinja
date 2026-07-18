@@ -35,46 +35,56 @@ uv run python -c "import {{ package_name }}; print({{ package_name }}.__version_
 ```
 
 ## Basic Usage
+{% if project_kind == "simulator" %}
+This project is built on the `ssl_simulator` data-oriented (ECS) core:
 
-### Importing the Package
+- **World** — all the data: named struct-of-arrays components, `world["p"]` of shape `(N, *)`.
+- **System** — all the behaviour: a callable declaring the components it `reads`/`writes`, whose
+  `run(world, dt)` mutates them in place, vectorized over all N agents.
+- **Engine** — ticks the systems in dependency order and logs.
 
+The generated scaffolding gives you a single-integrator robot and a layered controller:
+
+```python
+import numpy as np
+from ssl_simulator import Engine, World, load_sim
+
+from {{ package_name }}.controllers import example_layered_control
+from {{ package_name }}.robot_models import example_robot
+
+N = 5
+world = World(n=N)
+
+# Builders register the components they own and return the systems to run.
+robot = example_robot(world, p=np.zeros((N, 2)))
+control = example_layered_control(world, kw=2.0)
+
+# Order does not matter — the scheduler derives it from the declared reads/writes.
+for system in (*robot, *control):
+    world.add_system(system)
+
+Engine(time_step=0.01, log_filename="output/run.csv", log_time_step=0.1).run(world, duration=10.0)
+
+data, settings = load_sim("output/run.csv")   # logged names are flat: data["p"] -> (T, N, 2)
+```
+
+Write your own controller by subclassing `System` — see
+`src/{{ package_name }}/controllers/example_controller.py` for the template, and
+`robot_models/example_robot.py` for a model builder.
+
+Visualization lives in the separate
+[ssl_vista](https://github.com/Swarm-Systems-Lab/ssl_simulator_vista) package, which reads these
+logs directly.
+{% else %}
 ```python
 import {{ package_name }}
 
-# Access package version
-print({{ package_name }}.__version__)
-
-# Import specific modules
-from {{ package_name }}.core import CoreClass
-from {{ package_name }}.utils import helper_function
+print({{ package_name }}.hello())
 ```
 
-### Common Workflows
-
-#### Example 1: Basic Usage
-
-```python
-from {{ package_name }} import example_function
-
-# Use the function
-result = example_function(input_data)
-print(result)
-```
-
-#### Example 2: Advanced Usage
-
-```python
-from {{ package_name }}.core import CoreClass
-
-# Initialize with configuration
-processor = CoreClass(
-    param1="value1",
-    param2=42
-)
-
-# Process data
-output = processor.process(data)
-```
+Replace the generated `hello()` with your own API, and document it here as it grows. The
+[API Reference](api.md) is generated from your docstrings, so it stays current on its own.
+{% endif %}
 
 ## Development Workflows
 

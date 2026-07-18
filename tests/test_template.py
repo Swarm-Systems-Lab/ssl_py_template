@@ -109,11 +109,13 @@ def test_simulator_project_kind_files_created():
             Path("output") / ".gitkeep",
             Path("src") / "my_awesome_project" / "controllers" / "example_controller.py",
             Path("src") / "my_awesome_project" / "robot_models" / "example_robot.py",
-            Path("src") / "my_awesome_project" / "visualization" / "example_plot.py",
             Path("tests") / "test_basic.py",
         ]
         for rel_path in expected_paths:
             assert (project_path / rel_path).exists(), f"Missing {rel_path}"
+
+        # Visualization lives in the separate ssl_vista package, not in generated projects.
+        assert not (project_path / "src" / "my_awesome_project" / "visualization").exists()
 
         # Package-only scaffolding is absent for the simulator flavor
         assert not (project_path / ".devcontainer").exists()
@@ -135,8 +137,8 @@ def test_simulator_project_kind_files_created():
 
 
 def test_simulator_project_kind_can_setup_lint_and_test():
-    """The simulator flavor's controllers/robot_models/visualization scaffolding
-    should install, lint clean, and have an importable smoke test."""
+    """The simulator flavor's controllers/robot_models scaffolding should install,
+    lint clean, and run an end-to-end ECS simulation in its generated tests."""
     project_path = make_project("simulator_kind_setup", data={"project_kind": "simulator"})
     try:
         run_just("setup", project_path)

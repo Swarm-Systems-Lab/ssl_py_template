@@ -1,6 +1,27 @@
 {%- if project_kind == "simulator" -%}
 """{{ description }}"""
+
+from importlib.metadata import PackageNotFoundError, version
+
+try:
+    __version__ = version("{{ project_name }}")
+except PackageNotFoundError:  # not installed (e.g. running straight from a source checkout)
+    __version__ = "0.0.0"
+
+__all__ = ["__version__"]
 {% else -%}
+"""{{ description }}"""
+
+from importlib.metadata import PackageNotFoundError, version
+
+try:
+    __version__ = version("{{ project_name }}")
+except PackageNotFoundError:  # not installed (e.g. running straight from a source checkout)
+    __version__ = "0.0.0"
+
+__all__ = ["__version__", "hello"]
+
+
 def hello():
     """Return a greeting message."""
     return "Hello from {{ package_name }}"

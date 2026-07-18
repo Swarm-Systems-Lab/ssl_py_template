@@ -84,10 +84,10 @@ just lint        # Lint project code
 ### Migration Summary
 
 **Moved:**
-- `template_tests/` → `.template/tests/`
-- `template-requirements.txt` → `.template/requirements.txt`
-- `TEMPLATE_DEVELOPMENT.md` → `.template/README.md`
-- `scripts/ci/test_template.sh` → `.template/scripts/test_template.sh`
+- `template_tests/` -> `.template/tests/`
+- `template-requirements.txt` -> `.template/requirements.txt`
+- `TEMPLATE_DEVELOPMENT.md` -> `.template/README.md`
+- `scripts/ci/test_template.sh` -> `.template/scripts/test_template.sh`
 
 **Created:**
 - `.template/justfile` (new, template-specific commands)

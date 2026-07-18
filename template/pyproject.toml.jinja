@@ -17,8 +17,11 @@ authors = [
 ]
 dependencies = [
 {% if project_kind == "simulator" %}
-    # ssl_simulator's `examples` extra pulls in matplotlib/IPython/ipykernel
-    "ssl_simulator[examples]>=0.4",
+    # ssl_simulator's `examples` extra pulls in matplotlib/IPython/ipykernel.
+    # >=1.0 is required: the scaffolding targets the data-oriented (ECS) core
+    # (World/System/Engine), which replaced the old Controller/RobotModel API.
+    "ssl_simulator[examples]>=1.0",
+    "ssl-vista[video,mpl]>=0.3",
     "jupyterlab>=4.0",
 {% endif %}
 ]
@@ -91,6 +94,11 @@ source = "vcs"
 
 [tool.hatch.version.raw-options]
 local_scheme = "no-local-version"
+# Lets the project build before `git init` (and in tarball/CI checkouts without git
+# metadata). Without it, setuptools-scm aborts the build -- and if the project sits
+# inside another repo it reports the *parent* repo instead, which is very confusing.
+# Real versions come from git tags as soon as the repo has one.
+fallback_version = "0.0.0"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/{{ package_name }}"]

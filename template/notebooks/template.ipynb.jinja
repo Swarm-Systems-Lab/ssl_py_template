@@ -5,7 +5,15 @@
    "metadata": {},
    "source": [
     "# Simulation Tutorial\n",
-    "This notebook demonstrates how to set up simulations using user-defined controllers, robot models, and visualization tools."
+    "\n",
+    "A guided tour of the `ssl_simulator` data-oriented (ECS) core using this project's own scaffolding.\n",
+    "\n",
+    "The whole model is three pieces:\n",
+    "\n",
+    "- **World** - all the data: named struct-of-arrays *components*, `world[\"p\"]` of shape `(N, *)`.\n",
+    "- **System** - all the behaviour: a callable declaring the components it `reads`/`writes`, whose\n",
+    "  `run(world, dt)` mutates them **in place, vectorized** over all N agents.\n",
+    "- **Engine** - ticks the systems in dependency order (derived from the reads/writes) and logs."
    ]
   },
   {
@@ -33,16 +41,15 @@
     "import numpy as np\n",
     "import matplotlib.pyplot as plt\n",
     "\n",
-    "# Import the Swarm Systems Lab Simulator\n",
-    "from ssl_simulator import SimulationEngine, load_sim\n",
-    "from ssl_simulator.visualization import set_paper_parameters\n",
+    "# Import the Swarm Systems Lab Simulator (ECS core)\n",
+    "from ssl_simulator import Engine, World, load_sim\n",
+    "from ssl_vista.mpl import set_paper_parameters\n",
     "set_paper_parameters(fontsize=12)\n",
     "\n",
     "# -------------------------------------------------------------------------------------\n",
     "# Import user-defined modules (this project's own editable-installed package)\n",
-    "from {{ package_name }}.controllers import ExampleController, ExampleControllerHL\n",
-    "from {{ package_name }}.robot_models import ExampleRobot\n",
-    "from {{ package_name }}.visualization import ExamplePlot\n",
+    "from {{ package_name }}.controllers import example_layered_control\n",
+    "from {{ package_name }}.robot_models import example_robot\n",
     "\n",
     "# -------------------------------------------------------------------------------------\n",
     "# Output folder for simulation logs\n",
@@ -55,7 +62,14 @@
    "cell_type": "markdown",
    "metadata": {},
    "source": [
-    "## Define Initial State and Controllers"
+    "## Build the world\n",
+    "\n",
+    "Builders register the components they own and hand back the systems to run. `example_robot`\n",
+    "registers the state `p` and the command `u`; `example_layered_control` registers the `cmd` link\n",
+    "between the high- and low-level controllers.\n",
+    "\n",
+    "The order you add systems does not matter - the scheduler derives it from the declared\n",
+    "`reads`/`writes`."
    ]
   },
   {
@@ -64,21 +78,17 @@
    "metadata": {},
    "outputs": [],
    "source": [
-    "# Example initial state\n",
     "N = 5\n",
-    "x0 = [np.random.random((N,2))*4] \n",
+    "p0 = np.random.default_rng(0).random((N, 2)) * 4\n",
     "\n",
-    "# Construct simulator\n",
-    "dt = 0.01\n",
-    "simulator = SimulationEngine(time_step=dt, log_filename=SIMDATA_FILE)\n",
+    "world = World(n=N)\n",
+    "robot = example_robot(world, p=p0)\n",
+    "control = example_layered_control(world, kw=2.0, omega=np.pi / 2)\n",
     "\n",
-    "# Add robot model and controller\n",
-    "simulator.set_robot_model(ExampleRobot, x0)\n",
-    "simulator.add_controller(\"ctrl\", ExampleController, 2)\n",
-    "simulator.add_controller(\"ctrl_hl\", ExampleControllerHL, \"ctrl\", np.pi/2)\n",
+    "for system in (*robot, *control):\n",
+    "    world.add_system(system)\n",
     "\n",
-    "# Connect controller outputs to robot inputs\n",
-    "simulator.connect_controller_to_robot(\"ctrl\", {\"u\":\"u\"})"
+    "world.components.keys()  # the arrays this world owns"
    ]
   },
   {
@@ -94,15 +104,19 @@
    "metadata": {},
    "outputs": [],
    "source": [
+    "dt = 0.01\n",
     "tf = 10.0\n",
-    "simulator.run(tf)"
+    "\n",
+    "Engine(time_step=dt, log_filename=SIMDATA_FILE, log_time_step=0.1).run(world, tf)"
    ]
   },
   {
    "cell_type": "markdown",
    "metadata": {},
    "source": [
-    "## Load and Plot Simulation Data"
+    "## Load and Plot Simulation Data\n",
+    "\n",
+    "Logged names are the **flat** component names (`p`, `u`, `cmd`, `time`)."
    ]
   },
   {
@@ -112,8 +126,19 @@
    "outputs": [],
    "source": [
     "simulation_data, settings = load_sim(SIMDATA_FILE)\n",
-    "plotter = ExamplePlot(simulation_data)\n",
-    "plotter.plot()"
+    "\n",
+    "p = simulation_data[\"p\"]  # (T, N, 2)\n",
+    "\n",
+    "fig, ax = plt.subplots(figsize=(6, 6))\n",
+    "ax.plot(p[:, :, 0], p[:, :, 1], \"b\", lw=1)\n",
+    "ax.scatter(p[0, :, 0], p[0, :, 1], edgecolors=\"r\", marker=\"s\", facecolors=\"none\", label=\"start\")\n",
+    "ax.scatter(p[-1, :, 0], p[-1, :, 1], edgecolors=\"b\", facecolors=\"none\", label=\"end\")\n",
+    "ax.set_xlabel(r\"$X$ [m]\")\n",
+    "ax.set_ylabel(r\"$Y$ [m]\")\n",
+    "ax.set_aspect(\"equal\")\n",
+    "ax.grid(True)\n",
+    "ax.legend()\n",
+    "plt.show()"
    ]
   }
  ],

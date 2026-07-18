@@ -1,32 +1,29 @@
+"""High-level controller -- writes the reference command the low-level controller tracks."""
+
 __all__ = ["ExampleControllerHL"]
 
 import numpy as np
-from ssl_simulator import Controller
+from ssl_simulator import System
 
 
-class ExampleControllerHL(Controller):
-    def __init__(self, context, low_level_ctrl_key, omega=np.pi / 10):
-        super().__init__(context)
+class ExampleControllerHL(System):
+    """Write a rotating reference into the ``cmd`` component.
 
-        # Controller settings
-        self.low_level_ctrl_key = low_level_ctrl_key
-        self.omega = omega
+    Time-driven: it reads no component, only ``world.time``. Because the low-level controller
+    *reads* ``cmd`` and this one *writes* it, the scheduler runs this system first -- layering is
+    expressed purely through the declared reads/writes, with no explicit wiring.
 
-        # Controller variables
-        self.dummy_cmd = None
+    ``params`` are static run metadata; they land in the log's settings header.
+    """
 
-        # ---------------------------
-        # Controller variables to be tracked by logger
-        self.tracked_vars = {
-            "cmd": lambda: self.dummy_cmd,
-        }
+    reads = ()
+    writes = ("cmd",)
 
-        self.tracked_settings = {
-            "omega": self.omega,
-        }
-        # ---------------------------
+    def __init__(self, omega=np.pi / 10):
+        self.omega = float(omega)
+        self.params = {"omega": self.omega}
 
-    def compute_control(self, time, dt):
-        omega = np.pi / 10
-        self.dummy_cmd = np.array([np.cos(time * omega), np.sin(time * omega)])
-        self.context.call_interface(self.low_level_ctrl_key, "_example_interface", self.dummy_cmd)
+    def run(self, world, dt):
+        angle = world.time * self.omega
+        # Vectorized over all N agents: one row broadcast to (N, 2).
+        world["cmd"][:] = np.array([np.cos(angle), np.sin(angle)])

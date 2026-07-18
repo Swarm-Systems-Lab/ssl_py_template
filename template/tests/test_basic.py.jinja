@@ -1,14 +1,33 @@
 {%- if project_kind == "simulator" -%}
-from {{ package_name }}.controllers import ExampleController
-from {{ package_name }}.robot_models import ExampleRobot
-from {{ package_name }}.visualization import ExamplePlot
+import numpy as np
+from ssl_simulator import Engine, World, load_sim
+
+from {{ package_name }}.controllers import ExampleController, example_layered_control
+from {{ package_name }}.robot_models import example_robot
 
 
 def test_package_importable():
-    """Smoke test that the controllers/robot_models/visualization scaffolding imports."""
+    """Smoke test that the controllers/robot_models scaffolding imports."""
     assert ExampleController
-    assert ExampleRobot
-    assert ExamplePlot
+    assert callable(example_robot)
+
+
+def test_example_simulation_runs(tmp_path):
+    """End-to-end: build a world, run the engine, and read the log back."""
+    n = 4
+    world = World(n=n)
+    robot = example_robot(world, p=np.zeros((n, 2)))
+    control = example_layered_control(world, kw=1.0)
+    for system in (*robot, *control):
+        world.add_system(system)
+
+    run = tmp_path / "run.csv"
+    Engine(time_step=0.01, log_filename=str(run), log_time_step=0.1).run(world, 1.0, eta=False)
+
+    data, settings = load_sim(str(run))
+    assert data["p"].shape[1:] == (n, 2)  # logged names are flat
+    assert settings["kw"] == 1.0  # system `params` reach the settings header
+    assert np.any(data["p"][-1] != 0.0)  # the robots actually moved
 {% else -%}
 import {{ package_name }}
 

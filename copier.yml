@@ -36,8 +36,8 @@ project_kind:
     help: >-
         What kind of project is this? 'package' = publishable Python package
         (full dev tooling, docs, CI, PyPI publish). 'simulator' = ssl_simulator
-        research project (notebooks, controllers/robot_models/visualization
-        scaffolding, never published).
+        research project (notebooks, controllers/robot_models scaffolding,
+        never published). Visualization lives in the separate ssl_vista package.
     default: package
     choices:
         - package
@@ -128,5 +128,4 @@ _exclude:
     - "{% if project_kind != 'simulator' %}output{% endif %}"
     - "{% if project_kind != 'simulator' %}src/{{ package_name }}/controllers{% endif %}"
     - "{% if project_kind != 'simulator' %}src/{{ package_name }}/robot_models{% endif %}"
-    - "{% if project_kind != 'simulator' %}src/{{ package_name }}/visualization{% endif %}"
     - "{% if project_kind == 'simulator' %}.github/workflows/publish.yml{% endif %}"
